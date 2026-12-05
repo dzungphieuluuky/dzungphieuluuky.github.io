@@ -3,223 +3,108 @@ layout: base
 title: Pham Ngoc Dung
 permalink: /
 share-description: Undergraduate researcher working on representation learning, generative models, and sample-efficient reinforcement learning.
-js:
-  - /assets/js/surface-study.js
 ---
 
-<div class="site-frame">
-  <!-- 1. EXPRESSIVE MONOCHROME HERO -->
-  <section class="portfolio-hero" aria-labelledby="portfolio-title">
-    <div class="hero-copy">
-      <div class="status-pill">
-        <span class="status-dot" aria-hidden="true"></span>
-        <span>{{ site.title | escape }} &middot; Undergraduate researcher</span>
-      </div>
-
-      <h1 id="portfolio-title" class="hero-headline">
-        Learning <span class="font-serif-accent">representations</span>, generative models &amp; sample-efficient RL.
-      </h1>
-
-      <p class="hero-intro">
-        I study how machines learn useful representations of the world, and how those representations help them generate, reason, and act.
+<div class="site-frame home-note">
+  <section class="home-intro-row" aria-labelledby="home-greeting">
+    <div class="home-intro-text">
+      <h1 id="home-greeting" class="home-greeting">hi, i'm <span class="font-serif-accent">dung</span>.</h1>
+      <p>
+        i'm an undergraduate researcher interested in how machines learn useful representations of the world, and how those representations help them generate, reason, and act.
       </p>
-
-      <div class="hero-actions">
-        <a class="jelly-btn jelly-btn-solid" href="{{ '/blog/' | relative_url }}">
-          Explore writing <span aria-hidden="true">&rarr;</span>
-        </a>
-        <a class="jelly-btn" href="{{ '/research/' | relative_url }}">View research</a>
-        <a class="jelly-btn" href="{{ '/cv/' | relative_url }}">CV</a>
-      </div>
+      <p>
+        most of my time goes into <a href="{{ '/research/#representation-learning' | relative_url }}">representation learning</a>, <a href="{{ '/research/#generative-modeling' | relative_url }}">generative modeling</a> (diffusion &amp; flows), and <a href="{{ '/research/#deep-reinforcement-learning' | relative_url }}">sample-efficient reinforcement learning</a>. i write down what i learn on my <a href="{{ '/blog/' | relative_url }}">blog</a>; here's my <a href="{{ '/cv/' | relative_url }}">cv</a>.
+      </p>
     </div>
 
-    <!-- Interactive Clickable Monochrome SVG Jelly Mascot -->
-    <div class="hero-mascot-col">
-      <div class="mascot-stage">
-        <div id="mascot-bubble" class="mascot-bubble">poke me! (0)</div>
-
-        <button id="jelly-mascot-btn" type="button" class="mascot-btn" aria-label="Interactive monochrome jelly mascot. Click to squish and bounce.">
-          <svg class="mascot-svg animate-float" viewBox="0 0 240 240" fill="none">
-            <ellipse cx="120" cy="126" rx="96" ry="82" stroke="var(--ink)" stroke-width="1.25" stroke-dasharray="4 6" opacity="0.35" />
-            <path d="M36 62 L40 52 L44 62 L54 66 L44 70 L40 80 L36 70 L26 66 Z" fill="var(--ink)" opacity="0.85" />
-            <circle cx="204" cy="76" r="4.5" stroke="var(--ink)" stroke-width="1.5" fill="var(--bg)" />
-            <circle cx="194" cy="182" r="3" fill="var(--ink)" />
-            <circle cx="46" cy="176" r="5" stroke="var(--ink)" stroke-width="1.5" fill="var(--surface)" />
-
-            <ellipse id="mascot-shadow" cx="120" cy="204" rx="54" ry="9" fill="var(--ink)" opacity="0.16" />
-
-            <g id="mascot-body" style="transform-origin: 120px 145px;">
-              <path
-                d="M120 42 C164 42 192 74 190 120 C188 158 176 186 150 188 C134 189 130 176 120 176 C110 176 106 189 90 188 C64 186 52 158 50 120 C48 74 76 42 120 42 Z"
-                fill="var(--surface)"
-                stroke="var(--ink)"
-                stroke-width="3"
-                stroke-linejoin="round"
-              />
-              <path d="M74 84 C82 64 100 56 116 56" stroke="var(--ink)" stroke-width="2.2" stroke-linecap="round" opacity="0.35" />
-              <circle cx="80" cy="128" r="2.2" fill="var(--ink)" opacity="0.35" />
-              <circle cx="86" cy="132" r="1.6" fill="var(--ink)" opacity="0.35" />
-              <circle cx="160" cy="128" r="2.2" fill="var(--ink)" opacity="0.35" />
-              <circle cx="154" cy="132" r="1.6" fill="var(--ink)" opacity="0.35" />
-
-              <g id="mascot-eyes">
-                <circle id="eye-left-open" cx="98" cy="112" r="7.5" fill="var(--ink)" />
-                <circle id="eye-left-shine" cx="95.5" cy="109.5" r="2.3" fill="var(--bg)" />
-                <circle id="eye-right-open" cx="142" cy="112" r="7.5" fill="var(--ink)" />
-                <circle id="eye-right-shine" cx="139.5" cy="109.5" r="2.3" fill="var(--bg)" />
-                <path id="eye-right-wink" d="M134 113 C138 107 146 107 150 113" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" fill="none" style="display: none;" />
-              </g>
-
-              <path id="mascot-mouth" d="M111 129 C115 135 125 135 129 129" stroke="var(--ink)" stroke-width="2.8" stroke-linecap="round" fill="none" />
+    <div class="home-mascot">
+      <div id="mascot-bubble" class="mascot-bubble">poke me! (0)</div>
+      <button id="jelly-mascot-btn" type="button" class="mascot-btn" aria-label="Interactive monochrome ghost mascot. Click to squish and bounce.">
+        <svg class="mascot-svg animate-float" viewBox="0 0 240 240" fill="none">
+          <ellipse cx="120" cy="126" rx="96" ry="82" stroke="var(--ink)" stroke-width="1.25" stroke-dasharray="4 6" opacity="0.35" />
+          <path d="M36 62 L40 52 L44 62 L54 66 L44 70 L40 80 L36 70 L26 66 Z" fill="var(--ink)" opacity="0.85" />
+          <circle cx="204" cy="76" r="4.5" stroke="var(--ink)" stroke-width="1.5" fill="var(--bg)" />
+          <circle cx="194" cy="182" r="3" fill="var(--ink)" />
+          <circle cx="46" cy="176" r="5" stroke="var(--ink)" stroke-width="1.5" fill="var(--surface)" />
+          <ellipse id="mascot-shadow" cx="120" cy="204" rx="54" ry="9" fill="var(--ink)" opacity="0.16" />
+          <g id="mascot-body" style="transform-origin: 120px 145px;">
+            <path
+              d="M120 42 C164 42 192 74 190 120 C188 158 176 186 150 188 C134 189 130 176 120 176 C110 176 106 189 90 188 C64 186 52 158 50 120 C48 74 76 42 120 42 Z"
+              fill="var(--surface)"
+              stroke="var(--ink)"
+              stroke-width="3"
+              stroke-linejoin="round"
+            />
+            <path d="M74 84 C82 64 100 56 116 56" stroke="var(--ink)" stroke-width="2.2" stroke-linecap="round" opacity="0.35" />
+            <circle cx="80" cy="128" r="2.2" fill="var(--ink)" opacity="0.35" />
+            <circle cx="86" cy="132" r="1.6" fill="var(--ink)" opacity="0.35" />
+            <circle cx="160" cy="128" r="2.2" fill="var(--ink)" opacity="0.35" />
+            <circle cx="154" cy="132" r="1.6" fill="var(--ink)" opacity="0.35" />
+            <g id="mascot-eyes">
+              <circle id="eye-left-open" cx="98" cy="112" r="7.5" fill="var(--ink)" />
+              <circle id="eye-left-shine" cx="95.5" cy="109.5" r="2.3" fill="var(--bg)" />
+              <circle id="eye-right-open" cx="142" cy="112" r="7.5" fill="var(--ink)" />
+              <circle id="eye-right-shine" cx="139.5" cy="109.5" r="2.3" fill="var(--bg)" />
+              <path id="eye-right-wink" d="M134 113 C138 107 146 107 150 113" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" fill="none" style="display: none;" />
             </g>
-          </svg>
-        </button>
-      </div>
+            <path id="mascot-mouth" d="M111 129 C115 135 125 135 129 129" stroke="var(--ink)" stroke-width="2.8" stroke-linecap="round" fill="none" />
+          </g>
+        </svg>
+      </button>
     </div>
   </section>
 
-  {% include wavy-divider.html %}
+  <section class="home-block" aria-labelledby="projects-heading">
+    <p id="projects-heading" class="home-lead">some things i've built:</p>
+    <ul class="home-bullets">
+      <li>
+        <strong>Font Diffusion</strong> &mdash; generating Sino-N&ocirc;m glyphs by separating character structure from visual style
+        (<a href="{{ '/2026-01-06-Font-Diffusion-SinoNom-Project/' | relative_url }}">notes</a>,
+        <a href="https://github.com/{{ site.social-network-links.github }}/FontDiffusion">code</a>)
+      </li>
+      <li>
+        <strong>Ouro Trace</strong> &mdash; evaluating how repeated passes through Ouro-1.4B affect its reasoning
+        (<a href="https://github.com/{{ site.social-network-links.github }}/OuroTrace">code</a>,
+        <a href="https://huggingface.co/ByteDance/Ouro-1.4B-Thinking">model</a>)
+      </li>
+      <li>
+        <strong>Energy RL</strong> &mdash; training control policies to manage energy output under changing grid demand
+        (<a href="https://github.com/{{ site.social-network-links.github }}/EnergyRL">code</a>)
+      </li>
+    </ul>
+  </section>
 
-  <!-- 2. LATEST WRITING (FEATURED + EDITORIAL GRID) -->
-  <section class="home-section" aria-labelledby="latest-title">
-    <div class="section-heading">
-      <h2 id="latest-title">Latest writing</h2>
-      <a class="text-link" href="{{ '/blog/' | relative_url }}">All posts ({{ site.posts.size }}) &rarr;</a>
+  <section class="home-block" aria-labelledby="likes-heading">
+    <p id="likes-heading" class="home-lead">things i like:</p>
+    <ul class="home-bullets">
+      <li>linear algebra, calculus, differential equations, and unintuitive high-dimensional geometry</li>
+      <li>late-night deep work fueled by curiosity and probably too much coffee</li>
+      <li>reading anime character wikis instead of actually watching the anime</li>
+      <li>long, intuition-first math &amp; ml blogs (<a href="https://sander.ai/">sander dieleman</a>, <a href="https://lilianweng.github.io/">lilian weng</a>, <a href="https://www.youtube.com/@3blue1brown">3blue1brown</a>)</li>
+    </ul>
+
+    <p class="home-lead home-lead-sub">things i don't like:</p>
+    <ul class="home-bullets">
+      <li>combinatorics, graph theory, number theory, discrete math in general</li>
+    </ul>
+  </section>
+
+  <section class="home-block" aria-labelledby="writing-heading">
+    <div class="home-writing-head">
+      <p id="writing-heading" class="home-lead">recent writing:</p>
+      <a class="home-all-link" href="{{ '/blog/' | relative_url }}">all {{ site.posts.size }} posts &rarr;</a>
     </div>
-
-    {% assign featured_post = site.posts.first %}
-    {% if featured_post %}
-      {% assign featured_summary = featured_post.subtitle | default: featured_post.excerpt | markdownify | strip_html | strip_newlines | normalize_whitespace | truncatewords: 28 %}
-      <a class="ink-card ink-card-interactive featured-card" href="{{ featured_post.url | relative_url }}">
-        <div class="featured-art">
-          {% include mono-art.html post=featured_post %}
-        </div>
-        <div class="featured-body">
-          <div>
-            <div class="card-meta-inline">
-              <span class="tag-badge tag-badge-solid">Latest</span>
-              {% if featured_post.tags.first %}
-                <span class="tag-badge">{{ featured_post.tags.first | replace: '-', ' ' }}</span>
-              {% endif %}
-              <time datetime="{{ featured_post.date | date: '%Y-%m-%d' }}">{{ featured_post.date | date: '%b %-d, %Y' }}</time>
-              <span>&middot;</span>
-              <span>{% include readtime.html text=featured_post.content %}</span>
-            </div>
-            <h3>{{ featured_post.title | strip_html | escape }}</h3>
-            {% if featured_summary != '' %}
-              <p class="featured-excerpt">{{ featured_summary | escape_once }}</p>
-            {% endif %}
-          </div>
-          <div>
-            <span class="jelly-btn">Read essay &rarr;</span>
-          </div>
-        </div>
-      </a>
-    {% endif %}
-
-    <ul class="essay-grid" role="list">
-      {% for post in site.posts offset:1 limit:4 %}
-        {% include post-row.html post=post show_topic=true art_index=forloop.index %}
+    <ul class="home-writing-list" role="list">
+      {% for post in site.posts limit:5 %}
+        <li>
+          <time datetime="{{ post.date | date: '%Y-%m-%d' }}">{{ post.date | date: '%Y-%m-%d' }}</time>
+          <a href="{{ post.url | relative_url }}">{{ post.title | strip_html | escape }}</a>
+        </li>
       {% endfor %}
     </ul>
   </section>
 
-  {% include wavy-divider.html %}
-
-  <!-- 3. RESEARCH DIRECTIONS & INTERACTIVE SURFACE STUDY -->
-  <section class="home-section" aria-labelledby="directions-title">
-    <div class="portfolio-split">
-      <div>
-        <div class="section-heading">
-          <h2 id="directions-title">Research directions</h2>
-          <a class="text-link" href="{{ '/research/' | relative_url }}">Read notes &rarr;</a>
-        </div>
-
-        <div class="ink-card timeline-card">
-          <article class="timeline-item">
-            <span class="timeline-dot" aria-hidden="true"></span>
-            <span class="timeline-label">01 &middot; Latent Geometry</span>
-            <h3><a href="{{ '/research/#representation-learning' | relative_url }}">Representation learning</a></h3>
-            <p>What should a useful latent space preserve, and what should it discard? Studying bottlenecks, disentanglement, and cross-modal fusion.</p>
-          </article>
-
-          <article class="timeline-item">
-            <span class="timeline-dot" aria-hidden="true"></span>
-            <span class="timeline-label">02 &middot; Distributions &amp; Transport</span>
-            <h3><a href="{{ '/research/#generative-modeling' | relative_url }}">Generative modeling</a></h3>
-            <p>Learning how data distributions evolve through diffusion models, continuous flows, and Schrödinger bridges.</p>
-          </article>
-
-          <article class="timeline-item">
-            <span class="timeline-dot" aria-hidden="true"></span>
-            <span class="timeline-label">03 &middot; World Models &amp; Control</span>
-            <h3><a href="{{ '/research/#deep-reinforcement-learning' | relative_url }}">Reinforcement learning</a></h3>
-            <p>How can agents learn to plan and act with far fewer environment interactions through learned latent dynamics?</p>
-          </article>
-        </div>
-      </div>
-
-      <div>
-        <div class="section-heading">
-          <h2>Interactive study</h2>
-          <span class="section-meta">canvas</span>
-        </div>
-
-        <figure class="ink-card surface-study" data-surface-study>
-          <div class="surface-plot">
-            <canvas width="800" height="480" role="img" aria-label="Wireframe of a continuous surface with one peak and one trough"></canvas>
-            <noscript><p class="surface-fallback">A continuous surface can be represented by values sampled on a grid.</p></noscript>
-          </div>
-          <figcaption class="surface-caption">
-            <a class="surface-title" href="{{ '/2026-11-28-discrete-vs-continuous/' | relative_url }}">Discrete &amp; continuous &rarr;</a>
-            <div class="surface-switch" role="group" aria-label="Surface representation" hidden>
-              <button type="button" data-surface-mode="surface" aria-pressed="true">Surface</button>
-              <button type="button" data-surface-mode="samples" aria-pressed="false">Samples</button>
-            </div>
-          </figcaption>
-        </figure>
-      </div>
-    </div>
-  </section>
-
-  {% include wavy-divider.html %}
-
-  <!-- 4. SELECTED PROJECTS -->
-  <section class="home-section" id="projects" aria-labelledby="projects-title">
-    <div class="section-heading">
-      <h2 id="projects-title">Selected projects</h2>
-      <a class="text-link" href="{{ '/cv/' | relative_url }}">Full CV &rarr;</a>
-    </div>
-
-    <div class="project-grid">
-      <article class="ink-card ink-card-interactive project-card">
-        <span class="tag-badge">Generative modeling</span>
-        <h3>Font Diffusion</h3>
-        <p>Generating Sino-Nôm glyphs by separating character structure from visual style.</p>
-        <div class="project-links">
-          <a href="{{ '/2026-01-06-Font-Diffusion-SinoNom-Project/' | relative_url }}">Project notes</a>
-          <a href="https://github.com/{{ site.social-network-links.github }}/FontDiffusion">Code</a>
-        </div>
-      </article>
-
-      <article class="ink-card ink-card-interactive project-card">
-        <span class="tag-badge">Language models</span>
-        <h3>Ouro Trace</h3>
-        <p>Evaluating how repeated passes through the Ouro-1.4B model affect its reasoning.</p>
-        <div class="project-links">
-          <a href="https://github.com/{{ site.social-network-links.github }}/OuroTrace">Code</a>
-          <a href="https://huggingface.co/ByteDance/Ouro-1.4B-Thinking">Model</a>
-        </div>
-      </article>
-
-      <article class="ink-card ink-card-interactive project-card">
-        <span class="tag-badge">Reinforcement learning</span>
-        <h3>Energy RL</h3>
-        <p>Training control policies to manage energy output in response to changing grid demand.</p>
-        <div class="project-links">
-          <a href="https://github.com/{{ site.social-network-links.github }}/EnergyRL">Code</a>
-        </div>
-      </article>
-    </div>
-  </section>
+  <p class="home-closing">
+    always happy to talk about research, ideas, or random curiosities &mdash; <a href="mailto:{{ site.email }}">send me an email</a> or find me on <a href="https://github.com/{{ site.social-network-links.github }}">github</a>.
+  </p>
 </div>

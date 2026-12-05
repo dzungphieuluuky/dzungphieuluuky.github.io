@@ -1,32 +1,15 @@
 <footer class="site-footer">
-  <div class="site-frame">
-    <div class="ink-card footer-cta-card">
-      <div class="footer-cta-copy">
-        <h3 class="footer-cta-title">
-          Notes, research &amp; ideas &mdash; <span class="font-serif-accent">zero fluff.</span>
-        </h3>
-        <p class="footer-cta-text">
-          Always happy to chat about representation learning, generative models, reinforcement learning, or interesting systems.
-        </p>
-      </div>
-      <div class="footer-cta-actions">
-        <a class="jelly-btn jelly-btn-solid" href="mailto:{{ site.email }}">Say hello &rarr;</a>
-        <a class="jelly-btn" href="{{ '/feed.xml' | relative_url }}">RSS feed</a>
-      </div>
-    </div>
-
-    <div class="site-footer-inner">
-      <p>&copy; {{ site.time | date: '%Y' }} {{ site.title | escape }} &middot; Pure ink &amp; spring physics.</p>
-      <nav aria-label="Elsewhere">
-        <a href="mailto:{{ site.email }}">Email</a>
-        <a href="https://github.com/{{ site.social-network-links.github }}">GitHub</a>
-        <a href="https://www.linkedin.com/in/{{ site.social-network-links.linkedin }}/">LinkedIn</a>
-        {% if site.social-network-links.twitter %}
-          <a href="https://x.com/{{ site.social-network-links.twitter }}">X / Twitter</a>
-        {% endif %}
-        <a href="{{ '/feed.xml' | relative_url }}">RSS</a>
-      </nav>
-    </div>
+  <div class="site-frame site-footer-inner">
+    <p>&copy; {{ site.time | date: '%Y' }} {{ site.title | escape }}</p>
+    <nav aria-label="Elsewhere">
+      <a href="mailto:{{ site.email }}">Email</a>
+      <a href="https://github.com/{{ site.social-network-links.github }}">GitHub</a>
+      <a href="https://www.linkedin.com/in/{{ site.social-network-links.linkedin }}/">LinkedIn</a>
+      {% if site.social-network-links.twitter %}
+        <a href="https://x.com/{{ site.social-network-links.twitter }}">X / Twitter</a>
+      {% endif %}
+      <a href="{{ '/feed.xml' | relative_url }}">RSS</a>
+    </nav>
   </div>
   {% for file in page.footer-extra %}
     {% include {{ file }} %}

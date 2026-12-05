@@ -184,32 +184,56 @@ p { margin-block: 0; }
 .site-tools { display: flex; align-items: center; gap: 0.55rem; }
 .theme-toggle-btn { padding: 0.42rem 0.85rem; font-size: 0.75rem; }
 
-/* Hero & Mascot */
-.portfolio-hero {
-  display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-  gap: clamp(2rem, 4.5vw, 3.25rem); align-items: center;
-  padding-block: clamp(2.75rem, 6vw, 5rem) clamp(2.5rem, 5vw, 4rem);
+/* Personal Note Homepage (inspired by nathanchen.me + tactile ghost mascot) */
+.home-note {
+  max-width: 47rem;
+  padding-block: clamp(2.5rem, 6vw, 4.5rem) clamp(3rem, 6vw, 4.5rem);
+  font-size: 1.04rem;
+  line-height: 1.72;
 }
-.hero-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 1.4rem; }
-.status-pill {
-  display: inline-flex; align-items: center; gap: 0.6rem; padding: 0.38rem 0.9rem;
-  border-radius: 9999px; border: 1.5px solid var(--border); background: var(--surface);
-  box-shadow: 2px 2px 0 var(--shadow); font: 0.75rem var(--font-mono);
+.home-intro-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(1.5rem, 4vw, 2.75rem);
+  margin-bottom: 2.2rem;
 }
-.hero-headline { font: 700 clamp(2.35rem, 4.9vw, 3.45rem)/1.06 var(--font-display); letter-spacing: -0.03em; }
-.hero-headline .font-serif-accent { font-size: 1.14em; }
-.hero-intro { max-width: 36rem; color: var(--muted); font-size: clamp(1rem, 1.4vw, 1.125rem); line-height: 1.7; }
-.hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; padding-top: 0.25rem; }
-.hero-actions .jelly-btn { padding: 0.68rem 1.35rem; }
-.hero-mascot-col, .mascot-stage { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.home-greeting {
+  font: 700 clamp(2rem, 4.2vw, 2.65rem)/1.12 var(--font-display);
+  letter-spacing: -0.03em;
+  margin-bottom: 1rem;
+}
+.home-greeting .font-serif-accent { font-size: 1.12em; }
+.home-intro-text p + p { margin-top: 0.9rem; }
+.home-mascot { display: flex; flex-direction: column; align-items: center; }
 .mascot-bubble {
-  margin-bottom: 0.75rem; padding: 0.38rem 0.95rem; border-radius: 9999px;
+  margin-bottom: 0.45rem; padding: 0.3rem 0.85rem; border-radius: 9999px;
   border: 1.5px solid var(--border); background: var(--surface); box-shadow: 2px 2px 0 var(--shadow);
-  font: 0.75rem var(--font-mono);
+  font: 0.72rem var(--font-mono); white-space: nowrap;
 }
-.mascot-btn { position: relative; cursor: pointer; background: transparent; border: 0; padding: 0.5rem; }
+.mascot-btn { position: relative; cursor: pointer; background: transparent; border: 0; padding: 0.25rem; }
 .mascot-btn:focus-visible { border-radius: 24px; }
-.mascot-svg { width: clamp(13rem, 24vw, 16rem); height: clamp(13rem, 24vw, 16rem); overflow: visible; }
+.mascot-svg { width: clamp(9.5rem, 18vw, 12.25rem); height: clamp(9.5rem, 18vw, 12.25rem); overflow: visible; }
+
+.home-block { margin-top: 1.85rem; }
+.home-lead { color: var(--muted); font-size: 0.95rem; margin-bottom: 0.55rem; }
+.home-lead-sub { margin-top: 1.35rem; }
+.home-bullets { margin: 0; padding-left: 1.25rem; display: flex; flex-direction: column; gap: 0.45rem; }
+.home-bullets li::marker { color: var(--muted); }
+.home-bullets strong { font-weight: 600; }
+
+.home-writing-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: 0.65rem; }
+.home-writing-head .home-lead { margin-bottom: 0; }
+.home-all-link { font: 0.78rem var(--font-mono); color: var(--muted); text-decoration: none; }
+.home-all-link:hover { opacity: 1; color: var(--ink); text-decoration: underline; }
+.home-writing-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 0.5rem; }
+.home-writing-list li { display: grid; grid-template-columns: 6.4rem minmax(0, 1fr); gap: 0.75rem; align-items: baseline; }
+.home-writing-list time { font: 0.8rem var(--font-mono); color: var(--muted); white-space: nowrap; }
+.home-writing-list a { text-decoration: none; font-weight: 500; }
+.home-writing-list a:hover { text-decoration: underline; }
+
+.home-closing { margin-top: 2.25rem; padding-top: 1.5rem; border-top: 1px solid var(--hairline); color: var(--muted); font-size: 0.96rem; }
+.home-closing a { color: var(--ink); }
 
 /* Sections, Featured Essay & Editorial Grid */
 .home-section { padding-block: clamp(2rem, 4vw, 3rem); }
@@ -437,12 +461,7 @@ body:has(dialog[open]) { overflow: hidden; }
 .cv-viewer iframe { display: block; width: 100%; height: min(72vh, 58rem); min-height: 28rem; border: 0; }
 
 /* Footer & Floating Canvas Dock */
-.site-footer { padding: 2rem 0 5.5rem; border-top: 1.5px solid var(--hairline); }
-.footer-cta-card { padding: clamp(1.5rem, 3.5vw, 2.25rem); margin-bottom: 2rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.5rem; }
-.footer-cta-copy { max-width: 30rem; }
-.footer-cta-title { font-size: clamp(1.3rem, 2.6vw, 1.65rem); font-weight: 700; }
-.footer-cta-text { margin-top: 0.45rem; color: var(--muted); font-size: 0.9rem; line-height: 1.6; }
-.footer-cta-actions { display: flex; flex-wrap: wrap; gap: 0.65rem; }
+.site-footer { padding: 1.5rem 0 4.5rem; border-top: 1px solid var(--hairline); }
 .site-footer-inner { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.85rem 1.5rem; font: 0.75rem var(--font-mono); color: var(--muted); }
 .site-footer nav { display: flex; flex-wrap: wrap; gap: 0.85rem 1.25rem; }
 .site-footer nav a { color: var(--muted); text-decoration: none; transition: color 0.2s ease; }
@@ -469,8 +488,9 @@ body:has(dialog[open]) { overflow: hidden; }
 }
 
 @media (max-width: 52rem) {
-  .portfolio-hero, .featured-card, .essay-grid, .project-grid, .article-neighbors { grid-template-columns: minmax(0, 1fr); }
-  .portfolio-hero { gap: 2.25rem; }
+  .home-intro-row, .featured-card, .essay-grid, .project-grid, .article-neighbors { grid-template-columns: minmax(0, 1fr); }
+  .home-mascot { order: -1; }
+  .home-writing-list li { grid-template-columns: minmax(0, 1fr); gap: 0.1rem; }
   .featured-art { border-right: 0; border-bottom: 1.5px solid var(--border); min-height: 180px; }
   .article-neighbors a.neighbor-next { text-align: left; }
 }

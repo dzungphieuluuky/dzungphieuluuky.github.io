@@ -1,120 +1,44 @@
-<nav class="navbar navbar-expand-xl navbar-light fixed-top navbar-custom {% if page.nav-short %}top-nav-short-permanent{% else %}top-nav-regular{% endif %}">
-
-  {%- if site.title-img -%}
-    <a class="navbar-brand navbar-brand-logo" href="{{ '/' | absolute_url }}">
-      <img alt="{{ site.title }} Logo" src="{{ site.title-img | relative_url }}" loading="lazy"/>
+<header class="site-header sticky-header">
+  <div class="site-frame site-header-inner">
+    <a class="site-brand" href="{{ '/' | relative_url }}" {% if page.url == '/' %}aria-current="page"{% endif %}>
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 3C7.2 3 4 6.5 4 11.2C4 15.8 5.2 20 8.5 20C10.2 20 10.8 18.6 12 18.6C13.2 18.6 13.8 20 15.5 20C18.8 20 20 15.8 20 11.2C20 6.5 16.8 3 12 3Z" fill="var(--ink)" />
+          <circle cx="9.2" cy="10.8" r="1.3" fill="var(--bg)" />
+          <circle cx="14.8" cy="10.8" r="1.3" fill="var(--bg)" />
+          <path d="M10.4 13.6C11.1 14.3 12.9 14.3 13.6 13.6" stroke="var(--bg)" stroke-width="1.4" stroke-linecap="round" />
+        </svg>
+      </span>
+      <span class="brand-name">{{ site.title | escape }}</span>
     </a>
-  {%- elsif site.title -%}
-    <a class="navbar-brand" href="{{ '/' | absolute_url }}">{{ site.title }}</a>
-  {%- endif -%}
 
-  <button class="navbar-toggler" type="button"
-          data-toggle="collapse" data-target="#main-navbar"
-          aria-controls="main-navbar" aria-expanded="false"
-          aria-label="Toggle navigation">
-    <span class="navbar-toggler-icon"></span>
-  </button>
+    <nav class="site-nav" aria-label="Main navigation">
+      {% for link in site.navbar-links %}
+        {% assign is_current = false %}
+        {% if page.url == link[1] %}
+          {% assign is_current = true %}
+        {% elsif link[0] == 'Writing' %}
+          {% if page.id or page.url == '/tags/' or page.url == '/search/' %}
+            {% assign is_current = true %}
+          {% endif %}
+        {% endif %}
+        <a href="{{ link[1] | relative_url }}" {% if is_current %}aria-current="{% if page.url == link[1] %}page{% else %}location{% endif %}"{% endif %}>{{ link[0] }}</a>
+      {% endfor %}
+    </nav>
 
-  <div class="collapse navbar-collapse" id="main-navbar">
-    <ul class="navbar-nav ml-auto">
-
-      {%- for link in site.navbar-links -%}
-        {%- if link[1].first %}
-          <li class="nav-item dropdown">
-            <a class="nav-link dropdown-toggle" href="#"
-               id="navbarDropdown" role="button"
-               data-toggle="dropdown"
-               aria-haspopup="true" aria-expanded="false">
-              {{ link[0] }}
-            </a>
-            <div class="dropdown-menu dropdown-menu-right"
-                 aria-labelledby="navbarDropdown">
-              {%- for childlink in link[1] -%}
-                {%- for linkparts in childlink %}
-                  <a class="dropdown-item"
-                     href="{{ linkparts[1] | relative_url }}">
-                    {{ linkparts[0] }}
-                  </a>
-                {%- endfor -%}
-              {%- endfor %}
-            </div>
-          </li>
-        {% else %}
-          <li class="nav-item">
-            <a class="nav-link" href="{{ link[1] | relative_url }}">{{ link[0] }}</a>
-          </li>
-        {%- endif -%}
-      {%- endfor -%}
-
-      <li class="nav-item">
-        <a class="nav-link" href="{{ '/cv' | relative_url }}">CV</a>
-      </li>
-
-      <!-- Dark Mode Toggle -->
-      <li class="nav-item nav-item-icon">
-        <button id="theme-toggle"
-                class="nav-link nav-icon-btn"
-                aria-label="Toggle dark mode"
-                title="Toggle dark mode (T)">
-          <!-- Moon — visible in light mode -->
-          <svg class="icon-moon" viewBox="0 0 24 24"
-               fill="none" stroke="currentColor"
-               stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-               aria-hidden="true">
-            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
-          </svg>
-          <!-- Sun — visible in dark mode -->
-          <svg class="icon-sun" viewBox="0 0 24 24"
-               fill="none" stroke="currentColor"
-               stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-               aria-hidden="true">
-            <circle cx="12" cy="12" r="5"/>
-            <line x1="12" y1="1"     x2="12" y2="3"/>
-            <line x1="12" y1="21"    x2="12" y2="23"/>
-            <line x1="4.22"  y1="4.22"  x2="5.64"  y2="5.64"/>
-            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
-            <line x1="1"     y1="12"    x2="3"     y2="12"/>
-            <line x1="21"    y1="12"    x2="23"    y2="12"/>
-            <line x1="4.22"  y1="19.78" x2="5.64"  y2="18.36"/>
-            <line x1="18.36" y1="5.64"  x2="19.78" y2="4.22"/>
-          </svg>
-        </button>
-      </li>
-
+    <div class="site-tools">
       {% if site.post_search %}
-        <!-- Search Trigger -->
-        <li class="nav-item nav-item-icon">
-          <button class="nav-link nav-icon-btn search-trigger"
-                  id="search-trigger"
-                  aria-label="Open search"
-                  title="Search (Ctrl+K)">
-            <span id="nav-search-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></span>
-          </button>
-        </li>
-      {%- endif -%}
-
-    </ul>
-  </div>
-
-  {% if site.navbar-extra %}
-    {% for file in site.navbar-extra %}
-      {% include {{ file }} %}
-    {% endfor %}
-  {% endif %}
-
-  {% if site.avatar and page.show-avatar != false %}
-    <div class="avatar-container">
-      <div class="avatar-img-border">
-        <a href="{{ '/' | absolute_url }}">
-          <img alt="Navigation bar avatar"
-               class="avatar-img"
-               src="{{ site.avatar | relative_url }}"
-               loading="lazy" />
+        <a class="jelly-btn jelly-btn-icon search-trigger" href="{{ '/search/' | relative_url }}" aria-label="Search writing" title="Search writing (Ctrl or Command + K)">
+          {% include site-icon.html name="search" %}
         </a>
-      </div>
+      {% endif %}
+      <button class="jelly-btn theme-toggle-btn" id="theme-toggle" type="button" aria-label="Invert black and white theme" hidden>
+        <svg class="theme-invert-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"></circle>
+          <path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"></path>
+        </svg>
+        <span id="theme-label">Invert</span>
+      </button>
     </div>
-  {% endif %}
-
-</nav>
-
-{% include search.html %}
+  </div>
+</header>

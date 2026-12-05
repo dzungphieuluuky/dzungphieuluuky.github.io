@@ -1,56 +1,39 @@
 ---
-common-css:
-  - "/assets/css/bootstrap-social.css"
-  - "/assets/css/beautifuljekyll.css"
-common-ext-css:
-  - href: "https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/css/bootstrap.min.css"
-    sri: "sha384-Vkoo8x4CGsO3+Hhxv8T/Q5PaXtkKtu6ug5TOeNV6gBiFeWPGFN9MuhOf23Q9Ifjh"
-  - "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
-  - "https://fonts.googleapis.com/css?family=Open+Sans:300italic,400italic,600italic,700italic,800italic,400,300,600,700,800"
-common-ext-js:
-  - href: "https://code.jquery.com/jquery-3.5.1.slim.min.js"
-    sri: "sha256-4+XzXVhsDmqanXGHaHvgh1gMQKX40OUvDEBTu8JcmNs="
-  - href: "https://cdn.jsdelivr.net/npm/popper.js@1.16.0/dist/umd/popper.min.js"
-    sri: "sha384-Q6E9RHvbIyZFJoft+2mJbHaEWldlvI9IOYy5n3zV9zzTtmI3UksdQRVvoxMfooAo"
-  - href: "https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/js/bootstrap.min.js"
-    sri: "sha384-wfSDF2E50Y2D1uUdj0O3uMBJnjuUD4Ih7YwaYd1iqfktj0Uod8GCExl3Og8ifwB6"
-  - href: "https://cdn.jsdelivr.net/npm/animejs@3.2.1/lib/anime.min.js"
-    sri: "sha384-UZS/FW/hVGCyHpALZxOcqM/cqbS7YlGIVcW8iEgH4Ig0KQXAX4d7YWJT0b9rwYg8"
-common-js:
-  - "/assets/js/beautifuljekyll.js"
 ---
-
-<!DOCTYPE html>
-<html lang="{{ page.language | default: site.language | default: 'en' }}">
-<!-- Beautiful Jekyll 6.0.1 | Copyright Dean Attali 2023 -->
+<!doctype html>
+<html lang="{{ page.language | default: site.language | default: 'en' }}" data-theme="light">
 {% include head.html %}
-
+{% if page.name == '404.html' %}
 <body>
-  <!-- Skip navigation link for accessibility -->
-  <a class="skip-link" href="#main-content">Skip to main content</a>
-
-  <!-- MathJax support -->
-  <script type="text/javascript" id="MathJax-script" async
-    src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
-  </script>
-  <!-- Mermaid support -->
-  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
-  <script>
-    mermaid.initialize({ startOnLoad: true });
-  </script>
-
-  {% include gtm_body.html %}
-
-  {% include nav.html %}
-
-  <main id="main-content">
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+  <div class="app-shell">
     {{ content }}
-  </main>
-
-  {% include footer.html %}
-
+  </div>
   {% include footer-scripts.html %}
-
 </body>
-
+{% else %}
+<body>
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+  <div class="app-shell">
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    {% include nav.html %}
+    <main id="main-content" tabindex="-1">
+      {{ content }}
+    </main>
+    {% include footer.html %}
+  </div>
+  {% include search.html %}
+  <div class="canvas-dock" role="region" aria-label="Background animation controls">
+    <button class="dock-btn active" data-mode="jelly" type="button">Liquid Jelly</button>
+    <button class="dock-btn" data-mode="halftone" type="button">Halftone</button>
+    <button class="dock-btn" data-mode="mesh" type="button">Mesh</button>
+    <span class="dock-divider" aria-hidden="true"></span>
+    <button id="canvas-pause-btn" class="dock-btn dock-pause-btn" type="button" aria-label="Pause or play background animation">
+      <span id="pause-icon">&#10074;&#10074;</span>
+    </button>
+  </div>
+  {% include footer-scripts.html %}
+  {% include mathjax.html %}
+</body>
+{% endif %}
 </html>

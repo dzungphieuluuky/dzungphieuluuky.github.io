@@ -1,413 +1,437 @@
-// ====================================
-// 0. Configuration
-// ====================================
-const CONFIG = {
-  WORDS_PER_MINUTE: 238,
-  THEME_STORAGE_KEY: 'sjbz-theme-preference',
-  ANNOUNCE_TO_SCREEN_READERS: true,
+const Settings = {
+  read(k) { try { return localStorage.getItem(k); } catch { return null; } },
+  write(k, v) { try { localStorage.setItem(k, v); return true; } catch { return false; } },
 };
 
-const escapeHtml = (value) => (value || '').toString()
-  .replaceAll('&', '&amp;')
-  .replaceAll('<', '&lt;')
-  .replaceAll('>', '&gt;')
-  .replaceAll('"', '&quot;')
-  .replaceAll("'", '&#39;');
+const Bookmarks = {
+  key: 'portfolio-saved-posts',
+  get() {
+    try { const s = JSON.parse(Settings.read(this.key)); return new Set(Array.isArray(s) ? s : []); }
+    catch { return new Set(); }
+  },
+};
 
-// Strip diacritics so "thach" finds "thách".
-const normalize = (value) => (value || '').toString()
-  .toLowerCase()
-  .normalize('NFD')
-  .replace(/[\u0300-\u036f]/g, '')
-  .replace(/đ/g, 'd')
-  .replace(/\s+/g, ' ')
-  .trim();
-
-// ====================================
-// 1. Dark Mode
-// ====================================
 const DarkMode = {
   init() {
-    this.btn = document.querySelector('#theme-toggle');
-    this.apply(this.preferred());
-    if (!this.btn) return;
-    this.btn.addEventListener('click', () => {
-      const isDark = !document.documentElement.classList.contains('dark-mode');
-      this.apply(isDark);
-      localStorage.setItem(CONFIG.THEME_STORAGE_KEY, isDark ? 'dark' : 'light');
-      this.announce(isDark);
-    });
-  },
-
-  preferred() {
-    const stored = localStorage.getItem(CONFIG.THEME_STORAGE_KEY);
-    return stored
-      ? stored === 'dark'
-      : window.matchMedia('(prefers-color-scheme: dark)').matches;
-  },
-
-  apply(isDark) {
+    const btn = document.getElementById('theme-toggle');
+    if (!btn) return;
+    const label = document.getElementById('theme-label');
     const root = document.documentElement;
-    root.classList.toggle('dark-mode', isDark);
-    root.classList.toggle('light-mode', !isDark);
-    this.btn?.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
-  },
-
-  announce(isDark) {
-    if (!CONFIG.ANNOUNCE_TO_SCREEN_READERS) return;
-    const live = document.createElement('div');
-    live.className = 'sr-only';
-    live.setAttribute('aria-live', 'polite');
-    live.textContent = isDark ? 'Switched to dark mode' : 'Switched to light mode';
-    document.body.appendChild(live);
-    setTimeout(() => live.remove(), 1000);
+    const sys = matchMedia('(prefers-color-scheme: dark)');
+    const cur = () => root.dataset.theme || (sys.matches ? 'dark' : 'light');
+    const sync = () => {
+      const dark = cur() === 'dark';
+      btn.setAttribute('aria-label', dark ? 'Revert to light monochrome theme' : 'Invert to dark monochrome theme');
+      btn.title = btn.getAttribute('aria-label');
+      if (label) label.textContent = dark ? 'Revert' : 'Invert';
+    };
+    btn.addEventListener('click', () => {
+      const next = cur() === 'dark' ? 'light' : 'dark';
+      root.dataset.theme = next;
+      Settings.write('sjbz-theme-preference', next);
+      sync();
+    });
+    sys.addEventListener('change', sync);
+    sync();
+    btn.hidden = false;
   },
 };
 
-// Apply the stored theme before paint to avoid a flash.
-(() => {
-  const stored = localStorage.getItem(CONFIG.THEME_STORAGE_KEY);
-  const isDark = stored
-    ? stored === 'dark'
-    : window.matchMedia('(prefers-color-scheme: dark)').matches;
-  document.documentElement.classList.add(isDark ? 'dark-mode' : 'light-mode');
-})();
-
-// ====================================
-// 2. Code Copy Button
-// ====================================
-const CodeCopy = {
+const JellyMascot = {
   init() {
-    document.querySelectorAll('pre code').forEach((block) => {
-      const pre = block.parentElement;
-      if (!pre || pre.querySelector('.copy-btn')) return;
-      const btn = document.createElement('button');
-      btn.className = 'copy-btn';
-      btn.textContent = 'Copy';
-      pre.appendChild(btn);
-    });
-    document.addEventListener('click', async (e) => {
-      const btn = e.target.closest('.copy-btn');
-      if (!btn) return;
-      const code = btn.parentElement?.querySelector('code');
-      if (!code) return;
-      try {
-        await navigator.clipboard.writeText(code.textContent);
-        btn.textContent = 'Copied!';
-        setTimeout(() => { btn.textContent = 'Copy'; }, 1600);
-      } catch {
-        btn.textContent = 'Error';
+    const btn = document.getElementById('jelly-mascot-btn');
+    if (!btn) return;
+    const body = document.getElementById('mascot-body');
+    const bubble = document.getElementById('mascot-bubble');
+    const eyes = document.getElementById('mascot-eyes');
+    const rOpen = document.getElementById('eye-right-open');
+    const rShine = document.getElementById('eye-right-shine');
+    const rWink = document.getElementById('eye-right-wink');
+    const quips = ['boing!', 'latent space~', 'pure ink!', 'converging!', 'keep reading!', '100% tactile'];
+    let pokes = 0;
+
+    const squish = (el) => {
+      if (!el) return;
+      el.classList.remove('animate-jelly');
+      void el.offsetWidth;
+      el.classList.add('animate-jelly');
+    };
+
+    btn.addEventListener('click', () => {
+      pokes += 1;
+      squish(body);
+      if (rOpen && rShine && rWink) {
+        rOpen.style.display = rShine.style.display = 'none';
+        rWink.style.display = 'block';
+        setTimeout(() => { rOpen.style.display = rShine.style.display = 'block'; rWink.style.display = 'none'; }, 320);
       }
-    });
-  },
-};
-
-// ====================================
-// 3. Image Lightbox
-// ====================================
-const ImageLightbox = {
-  init() {
-    this.images = document.querySelectorAll('article img, .post-content img');
-    if (!this.images.length) return;
-    this.create();
-    this.images.forEach((img) => { img.style.cursor = 'zoom-in'; });
-    document.addEventListener('click', (e) => {
-      const img = e.target.closest('article img, .post-content img');
-      if (img && !img.closest('.lightbox')) this.open(img);
-    });
-  },
-
-  create() {
-    this.el = document.createElement('div');
-    this.el.className = 'lightbox';
-    this.el.innerHTML = `
-      <div class="lightbox-close">×</div>
-      <div class="lightbox-content"><img src="" alt=""><div class="lightbox-caption"></div></div>
-    `;
-    document.body.appendChild(this.el);
-    this.el.querySelector('.lightbox-close').addEventListener('click', () => this.close());
-    this.el.addEventListener('click', (e) => { if (e.target === this.el) this.close(); });
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && this.el.classList.contains('active')) this.close();
-    });
-  },
-
-  open(img) {
-    const target = this.el.querySelector('img');
-    target.src = img.src;
-    target.alt = img.alt || '';
-    this.el.querySelector('.lightbox-caption').textContent = img.alt || '';
-    this.el.classList.add('active');
-    document.body.classList.add('overflow-hidden');
-  },
-
-  close() {
-    this.el.classList.remove('active');
-    document.body.classList.remove('overflow-hidden');
-  },
-};
-
-// ====================================
-// 4. Post Table of Contents
-// ====================================
-const PostTableOfContents = {
-  init() {
-    const article = document.querySelector('article');
-    const headings = article?.querySelectorAll('h1[id], h2[id], h3[id]') || [];
-    if (!headings.length) return;
-
-    const box = document.createElement('details');
-    box.className = 'post-toc-box';
-    box.open = true;
-    box.innerHTML = `
-      <summary class="post-toc-title">Contents</summary>
-      <ul class="post-toc-list">
-        ${Array.from(headings).map((h) => `
-          <li class="toc-${h.tagName.toLowerCase()}">
-            <a href="#${h.id}">${h.textContent.replace(/^\d+\.?\s*/, '').trim()}</a>
-          </li>`).join('')}
-      </ul>
-    `;
-
-    const anchor = article.querySelector(':scope > .metadata-bar');
-    if (anchor) anchor.insertAdjacentElement('afterend', box);
-    else article.prepend(box);
-  },
-};
-
-// ====================================
-// 5. External Links
-// ====================================
-const ExternalLinks = {
-  init() {
-    document.querySelectorAll('a[href]').forEach((link) => {
-      try {
-        const url = new URL(link.href, document.baseURI);
-        if (url.origin === window.location.origin || link.target === '_self') return;
-        link.setAttribute('target', '_blank');
-        const rel = new Set((link.getAttribute('rel') || '').split(/\s+/));
-        rel.add('noopener');
-        rel.add('noreferrer');
-        link.setAttribute('rel', Array.from(rel).join(' '));
-      } catch {}
-    });
-  },
-};
-
-// ====================================
-// 6. Search (modal and /search/ page share this)
-// ====================================
-const EnhancedSearch = {
-  index: -1,
-  corpus: [],
-  loaded: false,
-
-  init() {
-    this.modal = document.getElementById('search-modal');
-    this.input = this.modal?.querySelector('.search-input');
-    this.results = document.getElementById('search-results');
-    if (!this.modal || !this.input || !this.results) return;
-
-    document.querySelectorAll('.search-trigger').forEach((btn) => {
-      btn.addEventListener('click', (e) => { e.preventDefault(); this.open(); });
-    });
-    this.modal.querySelector('.search-modal-close')?.addEventListener('click', () => this.close());
-    this.modal.addEventListener('click', (e) => { if (e.target === this.modal) this.close(); });
-    var searchTimer = null;
-    this.input.addEventListener('input', () => {
-      this.index = -1;
-      clearTimeout(searchTimer);
-      searchTimer = setTimeout(() => this.render(), 150);
-    });
-    this.input.addEventListener('keydown', (e) => this.onKey(e));
-    document.addEventListener('keydown', (e) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault();
-        this.open();
-      } else if (e.key === 'Escape' && this.isOpen()) {
-        this.close();
+      if (bubble) {
+        bubble.textContent = `${quips[(pokes - 1) % quips.length]} (${pokes})`;
+        squish(bubble);
       }
     });
 
-    window.SiteSearch = this;
-    document.dispatchEvent(new Event('sitesearch:ready'));
-  },
-
-  isOpen() { return this.modal.classList.contains('active'); },
-
-  async open() {
-    this.modal.classList.add('active');
-    document.body.classList.add('overflow-hidden');
-    this.input.focus();
-    await this.load();
-    this.render();
-  },
-
-  close() {
-    this.modal.classList.remove('active');
-    if (!document.querySelector('.lightbox.active')) {
-      document.body.classList.remove('overflow-hidden');
-    }
-    this.index = -1;
-  },
-
-  async load() {
-    if (this.loaded) return;
-    this.loaded = true;
-    const base = (document.querySelector('meta[name="baseurl"]')?.content || '').replace(/\/$/, '');
-    try {
-      const res = await fetch(`${base}/assets/data/searchcorpus.json`);
-      this.corpus = res.ok ? await res.json() : [];
-    } catch {
-      this.corpus = [];
-    }
-  },
-
-  search(query) {
-    const q = normalize(query);
-    if (!q) return [];
-    return this.corpus
-      .map((item) => ({
-        item,
-        rank: normalize(item.title).includes(q) ? 2
-          : normalize(`${item.excerpt} ${item.category}`).includes(q) ? 1 : 0,
-      }))
-      .filter((r) => r.rank)
-      .sort((a, b) => b.rank - a.rank)
-      .map((r) => r.item);
-  },
-
-  render() {
-    this.results.classList.add('active');
-    const query = this.input.value.trim();
-    if (!query) {
-      this.results.innerHTML = '<div class="search-empty-state">Type to search posts.</div>';
-      return;
-    }
-    const items = this.search(query);
-    if (!items.length) {
-      this.results.innerHTML = '<div class="search-empty-state">No matching posts.</div>';
-      return;
-    }
-    this.results.innerHTML = items.slice(0, 20).map((item, i) => `
-      <a class="search-result-item${i === this.index ? ' is-active' : ''}" href="${escapeHtml(item.url)}">
-        <div class="search-result-title">${escapeHtml(item.title || 'Untitled')}</div>
-        <div class="search-result-excerpt">${escapeHtml(EnhancedSearch.truncate(item.excerpt || ''))}</div>
-        <div class="search-result-meta">
-          ${item.date ? `<span>${escapeHtml(item.date)}</span>` : ''}
-          ${item.category ? `<span>${escapeHtml(item.category)}</span>` : ''}
-        </div>
-      </a>`).join('');
-    this.results.querySelectorAll('.search-result-item').forEach((el, i) => {
-      el.addEventListener('mouseenter', () => { this.index = i; this.sync(); });
-    });
-  },
-
-  escape(value) { return escapeHtml(value); },
-
-  truncate(value) {
-    const words = (value || '').toString().trim().split(/\s+/);
-    return words.length > 20 ? words.slice(0, 20).join(' ') + '\u2026' : (value || '');
-  },
-
-  sync() {
-    this.results.querySelectorAll('.search-result-item')
-      .forEach((el, i) => el.classList.toggle('is-active', i === this.index));
-  },
-
-  onKey(e) {
-    if (e.key === 'Escape') return this.close();
-    const items = this.results.querySelectorAll('.search-result-item');
-    if (!items.length) return;
-    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-      e.preventDefault();
-      this.index = e.key === 'ArrowDown'
-        ? (this.index + 1) % items.length
-        : (this.index - 1 + items.length) % items.length;
-      this.sync();
-      items[this.index].scrollIntoView({ block: 'nearest' });
-    } else if (e.key === 'Enter' && this.index >= 0) {
-      e.preventDefault();
-      items[this.index].click();
+    if (eyes) {
+      let cx = 0, cy = 0, mx = 0, my = 0, scheduled = false;
+      const measure = () => {
+        const r = btn.getBoundingClientRect();
+        cx = r.left + r.width * 0.5;
+        cy = r.top + r.height * 0.5;
+      };
+      measure();
+      window.addEventListener('resize', measure, { passive: true });
+      window.addEventListener('scroll', measure, { passive: true });
+      window.addEventListener('mousemove', (e) => {
+        mx = e.clientX; my = e.clientY;
+        if (scheduled) return;
+        scheduled = true;
+        requestAnimationFrame(() => {
+          scheduled = false;
+          const dx = Math.max(-5, Math.min(5, (mx - cx) / 55));
+          const dy = Math.max(-4, Math.min(4, (my - cy) / 55));
+          eyes.style.transform = `translate3d(${dx}px,${dy}px,0)`;
+        });
+      }, { passive: true });
     }
   },
 };
 
-// ====================================
-// 7. Schema Markup (JSON-LD)
-// ====================================
-const SchemaMarkup = {
+const MonoCanvas = {
   init() {
-    if (!document.querySelector('article')) return;
-    const script = document.createElement('script');
-    script.type = 'application/ld+json';
-    script.textContent = JSON.stringify({
-      '@context': 'https://schema.org',
-      '@type': 'BlogPosting',
-      headline: document.querySelector('h1')?.textContent || document.title,
-      url: window.location.href,
-      author: { '@type': 'Person', name: 'dzungphieuluuky' },
-    });
-    document.head.appendChild(script);
-  },
-};
+    const canvas = document.getElementById('bg-canvas');
+    const ctx = canvas?.getContext('2d', { alpha: true, desynchronized: true });
+    if (!ctx) return;
 
-// ====================================
-// Main Initialization
-// ====================================
-document.addEventListener('DOMContentLoaded', () => {
-  DarkMode.init();
-  CodeCopy.init();
-  ImageLightbox.init();
-  PostTableOfContents.init();
-  ExternalLinks.init();
-  EnhancedSearch.init();
-  SchemaMarkup.init();
-});
-// TOC IntersectionObserver active highlight
-{
-  const tocLinks = document.querySelectorAll(".toc-link");
-  const headings = document.querySelectorAll(".blog-post h2[id], .blog-post h3[id]");
-  if (tocLinks.length && headings.length) {
-    const obs = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          tocLinks.forEach(l => l.classList.remove("active"));
-          const link = document.querySelector(".toc-link[href=\"#" + entry.target.id + "\"]");
-          if (link) link.classList.add("active");
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let w = 0, h = 0, dpr = 1, time = 0, raf = 0;
+    let mode = Settings.read('mono-canvas-mode') || 'jelly';
+    if (!['jelly', 'halftone', 'mesh'].includes(mode)) mode = 'jelly';
+    const savedPause = Settings.read('mono-canvas-paused');
+    let paused = savedPause !== null ? savedPause === 'true' : reduced;
+    const mouse = { x: -9999, y: -9999, active: false };
+
+    // Precomputed 32-step unit circle for Liquid Jelly
+    const STEPS = 32;
+    const ANGLES = new Float32Array(STEPS);
+    const COS_A = new Float32Array(STEPS);
+    const SIN_A = new Float32Array(STEPS);
+    for (let i = 0; i < STEPS; i++) {
+      const a = (i / STEPS) * Math.PI * 2;
+      ANGLES[i] = a; COS_A[i] = Math.cos(a); SIN_A[i] = Math.sin(a);
+    }
+
+    let blobs = [], particles = [], colSin = new Float32Array(0), rowCos = new Float32Array(0);
+
+    const initEntities = () => {
+      const bCount = Math.max(5, Math.min(9, (w / 190) | 0));
+      blobs = Array.from({ length: bCount }, (_, i) => ({
+        x: Math.random() * w, y: Math.random() * h,
+        vx: (Math.random() - 0.5) * 0.45, vy: (Math.random() - 0.5) * 0.45,
+        r: 55 + Math.random() * 85, lobes: 5 + ((Math.random() * 3) | 0),
+        phase: Math.random() * Math.PI * 2, speed: 0.008 + Math.random() * 0.01,
+        outlined: (i & 1) === 0,
+      }));
+      const pCount = Math.max(26, Math.min(54, ((w * h) / 28000) | 0));
+      particles = Array.from({ length: pCount }, () => ({
+        x: Math.random() * w, y: Math.random() * h,
+        vx: (Math.random() - 0.5) * 0.42, vy: (Math.random() - 0.5) * 0.42,
+        r: 1.8 + Math.random() * 1.8,
+      }));
+      const sp = w < 640 ? 28 : 34;
+      colSin = new Float32Array(((w / sp) | 0) + 2);
+      rowCos = new Float32Array(((h / sp) | 0) + 2);
+    };
+
+    const rgb = () => document.documentElement.dataset.theme === 'dark' ? '245,245,245' : '10,10,10';
+
+    const drawJelly = (c) => {
+      const fill = `rgba(${c},0.045)`, stroke1 = `rgba(${c},0.13)`, stroke2 = `rgba(${c},0.09)`;
+      for (let k = 0; k < blobs.length; k++) {
+        const b = blobs[k];
+        if (!paused) {
+          b.x += b.vx; b.y += b.vy; b.phase += b.speed;
+          const pad = b.r + 40;
+          if (b.x < -pad) b.x = w + pad; else if (b.x > w + pad) b.x = -pad;
+          if (b.y < -pad) b.y = h + pad; else if (b.y > h + pad) b.y = -pad;
+          if (mouse.active) {
+            const dx = b.x - mouse.x, dy = b.y - mouse.y, d2 = dx * dx + dy * dy;
+            if (d2 < 48400 && d2 > 1) {
+              const d = Math.sqrt(d2), f = (1 - d / 220) * 1.44 / d;
+              b.x += dx * f; b.y += dy * f;
+            }
+          }
         }
-      });
-    }, { rootMargin: "-15% 0px -70% 0px", threshold: 0 });
-    headings.forEach(h => obs.observe(h));
-  }
-}
+        ctx.beginPath();
+        const r1 = b.r * 0.11, r2 = b.r * 0.06, l2 = b.lobes - 2, p2 = b.phase * 1.3;
+        for (let i = 0; i < STEPS; i++) {
+          const a = ANGLES[i];
+          const rad = b.r + Math.sin(a * b.lobes + b.phase) * r1 + Math.cos(a * l2 - p2) * r2;
+          const px = b.x + COS_A[i] * rad, py = b.y + SIN_A[i] * rad;
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        if (b.outlined) { ctx.strokeStyle = stroke1; ctx.lineWidth = 1.5; ctx.stroke(); }
+        else { ctx.fillStyle = fill; ctx.fill(); ctx.strokeStyle = stroke2; ctx.lineWidth = 1; ctx.stroke(); }
+      }
+    };
 
-// Reading progress bar (page-level)
-(function () {
-  var bar = document.getElementById("reading-progress");
-  if (!bar) return;
-  var ticking = false;
-  function update() {
-    if (!ticking) {
-      ticking = true;
-      requestAnimationFrame(function () {
-        var scroll = window.scrollY || document.documentElement.scrollTop;
-        var docH = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-        bar.style.width = (docH > 0 ? (scroll / docH) * 100 : 0) + "%";
-        ticking = false;
-      });
-    }
-  }
-  window.addEventListener("scroll", update, { passive: true });
-  update();
-})();
+    const drawHalftone = (c) => {
+      const sp = w < 640 ? 28 : 34;
+      const cols = colSin.length, rows = rowCos.length;
+      const t1 = time * 0.025, t2 = time * 0.02;
+      for (let i = 0; i < cols; i++) colSin[i] = Math.sin(i * sp * 0.012 + t1);
+      for (let j = 0; j < rows; j++) rowCos[j] = Math.cos(j * sp * 0.012 - t2);
 
+      ctx.fillStyle = `rgba(${c},0.16)`;
+      ctx.beginPath();
+      const ma = mouse.active, mx = mouse.x, my = mouse.y;
+      for (let r = 0; r < rows; r++) {
+        const y = r * sp, cy = rowCos[r], dy = y - my, dy2 = dy * dy;
+        const nearY = ma && dy2 < 28900;
+        for (let col = 0; col < cols; col++) {
+          const x = col * sp;
+          let rad = 1.2 + (colSin[col] * cy + 1) * 1.35;
+          if (nearY) {
+            const dx = x - mx, d2 = dx * dx + dy2;
+            if (d2 < 28900) rad += (1 - Math.sqrt(d2) / 170) * 3.4;
+          }
+          ctx.moveTo(x + rad, y);
+          ctx.arc(x, y, rad, 0, Math.PI * 2);
+        }
+      }
+      ctx.fill();
+    };
 
-const LazyLoad = {
-  init() {
-    document.querySelectorAll('article img, .post-content img, .post-preview img').forEach(function(img) {
-      if (!img.hasAttribute('loading')) img.setAttribute('loading', 'lazy');
+    const drawMesh = (c) => {
+      const linkSq = 24025, n = particles.length;
+      const ma = mouse.active, mx = mouse.x, my = mouse.y;
+      const b0 = [], b1 = [], b2 = [];
+
+      for (let i = 0; i < n; i++) {
+        const p = particles[i];
+        if (!paused) {
+          p.x += p.vx; p.y += p.vy;
+          if (p.x < 0 || p.x > w) p.vx = -p.vx;
+          if (p.y < 0 || p.y > h) p.vy = -p.vy;
+          if (ma) {
+            const dx = mx - p.x, dy = my - p.y, d2 = dx * dx + dy * dy;
+            if (d2 < 25600 && d2 > 1) { const inv = 0.65 / Math.sqrt(d2); p.x -= dx * inv; p.y -= dy * inv; }
+          }
+        }
+        for (let j = i + 1; j < n; j++) {
+          const q = particles[j], dx = p.x - q.x, dy = p.y - q.y, d2 = dx * dx + dy * dy;
+          if (d2 < linkSq) (d2 < 6000 ? b2 : d2 < 14000 ? b1 : b0).push(p.x, p.y, q.x, q.y);
+        }
+        if (ma) {
+          const dx = p.x - mx, dy = p.y - my, d2 = dx * dx + dy * dy;
+          if (d2 < 28900) (d2 < 9000 ? b2 : b1).push(p.x, p.y, mx, my);
+        }
+      }
+
+      ctx.lineWidth = 1;
+      const strokeBucket = (arr, alpha) => {
+        if (!arr.length) return;
+        ctx.strokeStyle = `rgba(${c},${alpha})`;
+        ctx.beginPath();
+        for (let i = 0; i < arr.length; i += 4) { ctx.moveTo(arr[i], arr[i + 1]); ctx.lineTo(arr[i + 2], arr[i + 3]); }
+        ctx.stroke();
+      };
+      strokeBucket(b0, 0.05);
+      strokeBucket(b1, 0.11);
+      strokeBucket(b2, 0.18);
+
+      ctx.fillStyle = `rgba(${c},0.24)`;
+      ctx.beginPath();
+      for (let i = 0; i < n; i++) {
+        const p = particles[i];
+        ctx.moveTo(p.x + p.r, p.y);
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      }
+      ctx.fill();
+    };
+
+    const render = () => {
+      ctx.clearRect(0, 0, w, h);
+      const c = rgb();
+      if (mode === 'jelly') drawJelly(c);
+      else if (mode === 'halftone') drawHalftone(c);
+      else drawMesh(c);
+    };
+
+    const stop = () => { if (raf) { cancelAnimationFrame(raf); raf = 0; } };
+    const loop = () => {
+      if (paused || document.hidden) { raf = 0; return; }
+      time += 1;
+      render();
+      raf = requestAnimationFrame(loop);
+    };
+    const start = () => { if (!raf && !paused && !document.hidden) raf = requestAnimationFrame(loop); };
+
+    const resize = () => {
+      w = window.innerWidth; h = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = (w * dpr) | 0; canvas.height = (h * dpr) | 0;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      initEntities();
+      render();
+    };
+
+    window.addEventListener('mousemove', (e) => { mouse.x = e.clientX; mouse.y = e.clientY; mouse.active = true; }, { passive: true });
+    window.addEventListener('mouseleave', () => { mouse.active = false; });
+    document.addEventListener('visibilitychange', () => document.hidden ? stop() : start());
+    new MutationObserver(render).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    window.addEventListener('resize', resize, { passive: true });
+
+    const dockBtns = document.querySelectorAll('.dock-btn[data-mode]');
+    const pauseBtn = document.getElementById('canvas-pause-btn');
+    const pauseIcon = document.getElementById('pause-icon');
+    const syncDock = () => {
+      dockBtns.forEach((b) => b.classList.toggle('active', b.dataset.mode === mode));
+      if (pauseBtn && pauseIcon) {
+        pauseIcon.innerHTML = paused ? '&#9654;' : '&#10074;&#10074;';
+        pauseBtn.classList.toggle('active', paused);
+      }
+    };
+
+    dockBtns.forEach((b) => b.addEventListener('click', () => {
+      mode = b.dataset.mode;
+      Settings.write('mono-canvas-mode', mode);
+      if (paused) { paused = false; Settings.write('mono-canvas-paused', 'false'); }
+      syncDock(); render(); start();
+    }));
+
+    pauseBtn?.addEventListener('click', () => {
+      paused = !paused;
+      Settings.write('mono-canvas-paused', String(paused));
+      syncDock();
+      paused ? stop() : start();
     });
-  }
+
+    syncDock();
+    resize();
+    start();
+  },
 };
-document.addEventListener('DOMContentLoaded', function() { LazyLoad.init(); });
+
+const Search = {
+  normalize: (v) => String(v ?? '').toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/g, 'd').replace(/[^\p{L}\p{N}]+/gu, ' ').trim(),
+
+  load(url) {
+    return this.pending ||= fetch(url).then(async (r) => {
+      if (!r.ok) throw new Error('Search index unavailable');
+      return (await r.json()).map((post) => ({
+        post,
+        title: this.normalize(post.title),
+        topics: this.normalize(post.tags?.join(' ')),
+        summary: this.normalize(post.summary),
+        content: this.normalize(post.content),
+      }));
+    }).catch((e) => { this.pending = null; throw e; });
+  },
+
+  match(index, query) {
+    const q = this.normalize(query);
+    if (!q) return [];
+    const terms = q.split(' ');
+    const out = [];
+    for (const item of index) {
+      let rank = item.title.includes(q) ? 10 : 0, ok = true;
+      for (const t of terms) {
+        const s = item.title.includes(t) ? 8 : item.topics.includes(t) ? 5 : item.summary.includes(t) ? 3 : item.content.includes(t) ? 1 : 0;
+        if (!s) { ok = false; break; }
+        rank += s;
+      }
+      if (ok) out.push({ post: item.post, rank });
+    }
+    return out.sort((a, b) => b.rank - a.rank).map((x) => x.post);
+  },
+
+  result(post) {
+    const a = document.createElement('a');
+    a.className = 'search-result';
+    a.href = post.url;
+    const t = document.createElement('strong'); t.textContent = post.title;
+    const s = document.createElement('span'); s.textContent = post.summary;
+    const d = document.createElement('small'); d.textContent = post.date;
+    a.append(t, s, d);
+    return a;
+  },
+
+  connect({ input, results, status, url, limit }) {
+    let gen = 0, timer;
+    const render = async (debounce = false) => {
+      clearTimeout(timer);
+      const g = ++gen, q = input.value.trim();
+      results.replaceChildren();
+      if (!this.normalize(q)) { status.textContent = 'Enter a title, topic, or keyword.'; return; }
+      status.textContent = 'Searching…';
+      const run = async () => {
+        try {
+          const matches = this.match(await this.load(url), q);
+          if (g !== gen) return;
+          const visible = matches.slice(0, limit);
+          status.textContent = matches.length
+            ? `${visible.length === matches.length ? matches.length : `${visible.length} of ${matches.length}`} ${matches.length === 1 ? 'result' : 'results'}`
+            : 'No matching articles.';
+          results.replaceChildren(...visible.map((p) => this.result(p)));
+        } catch {
+          if (g === gen) status.textContent = 'Search is temporarily unavailable.';
+        }
+      };
+      debounce ? (timer = setTimeout(run, 120)) : await run();
+    };
+    input.addEventListener('input', () => render(true));
+    return render;
+  },
+
+  init() {
+    const form = document.querySelector('[data-search-page]');
+    if (form) {
+      const input = form.querySelector('input');
+      const render = this.connect({
+        input, results: document.querySelector('[data-search-page-results]'),
+        status: document.querySelector('[data-search-page-status]'), url: form.dataset.indexUrl, limit: Infinity,
+      });
+      input.value = new URLSearchParams(location.search).get('q') || '';
+      const syncUrl = () => {
+        const u = new URL(location.href), q = input.value.trim();
+        q ? u.searchParams.set('q', q) : u.searchParams.delete('q');
+        history.replaceState(null, '', u);
+      };
+      form.addEventListener('submit', (e) => { e.preventDefault(); syncUrl(); render(); });
+      input.addEventListener('input', syncUrl);
+      render();
+    }
+
+    const modal = document.getElementById('search-modal');
+    if (!modal?.showModal) return;
+    const input = modal.querySelector('input'), results = modal.querySelector('.search-results');
+    const render = this.connect({ input, results, status: modal.querySelector('.search-status'), url: modal.dataset.indexUrl, limit: 8 });
+    const open = () => {
+      if (modal.open) return input.focus();
+      if (document.querySelector('dialog[open]')) return;
+      modal.showModal(); render();
+    };
+
+    document.querySelectorAll('.search-trigger').forEach((el) => el.addEventListener('click', (e) => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      e.preventDefault(); open();
+    }));
+    document.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); open(); }
+    });
+    modal.addEventListener('click', (e) => { if (e.target === modal) modal.close(); });
+    modal.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+      const links = [...results.querySelectorAll('a')], i = links.indexOf(document.activeElement);
+      if (!links.length || (i === -1 && document.activeElement !== input)) return;
+      e.preventDefault();
+      (e.key === 'ArrowDown' ? (links[i + 1] || input) : (i === -1 ? links.at(-1) : links[i - 1] || input)).focus();
+    });
+  },
+};
+
+DarkMode.init();
+JellyMascot.init();
+MonoCanvas.init();
+Search.init();

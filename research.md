@@ -1,6 +1,7 @@
 ---
 layout: page
 title: Research
+permalink: /research/
 subtitle: Learning mechanics, representations, and generative models
 ---
 

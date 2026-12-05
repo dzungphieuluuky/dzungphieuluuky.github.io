@@ -1,133 +1,145 @@
 ---
 layout: base
 ---
-{% include header.html type="post" %}
 
-<main class="{% if page.full-width %} container-fluid {% else %} container-md {% endif %}">
-  <div class="row {% if page.toc == true %}post-with-toc{% endif %}">
-    <div class="col-xl-8 offset-xl-2 col-lg-10 offset-lg-1 post-layout">
+<div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+<div class="site-frame article-shell">
+  <article class="article-layout{% if page.full-width %} article-layout-wide{% endif %}"{% if page.language %} lang="{{ page.language | escape }}"{% endif %}>
+    <header class="article-header">
+      <div class="article-top-nav">
+        <a class="jelly-btn" href="{{ '/blog/' | relative_url }}">&larr; Back to writing</a>
 
-      {% if page.gh-repo %}
-        {% assign gh_split =  page.gh-repo | split:'/'  %}
-        {% assign gh_user =  gh_split[0]  %}
-        {% assign gh_repo =  gh_split[1]  %}
-
-        <div id="header-gh-btns">
-          {% if page.gh-badge.size > 0 %}
-            {% for badge in page.gh-badge %}
-              {% case badge %}
-                {% when 'star'%}
-                  <iframe src="https://ghbtns.com/github-btn.html?user={{ gh_user }}&repo={{ gh_repo }}&type=star&count=true" frameborder="0" scrolling="0" width="120px" height="20px"></iframe>
-                {% when 'watch'%}
-                  <iframe src="https://ghbtns.com/github-btn.html?user={{ gh_user }}&repo={{ gh_repo }}&type=watch&v=2&count=true" frameborder="0" scrolling="0" width="120px" height="20px"></iframe>
-                {% when 'fork'%}
-                  <iframe src="https://ghbtns.com/github-btn.html?user={{ gh_user }}&repo={{ gh_repo }}&type=fork&count=true" frameborder="0" scrolling="0" width="120px" height="20px"></iframe>
-                {% when 'follow'%}
-                  <iframe src="https://ghbtns.com/github-btn.html?user={{ gh_user }}&type=follow&count=true" frameborder="0" scrolling="0" width="220px" height="20px"></iframe>
-              {% endcase %}
-            {% endfor %}
+        <div class="article-actions">
+          <button class="jelly-btn bookmark-button" type="button" aria-pressed="false" data-bookmark="{{ page.url | relative_url }}" hidden>
+            {% include site-icon.html name="bookmark" %}<span data-bookmark-label>Save</span>
+          </button>
+          <button class="jelly-btn" type="button" data-clap-button="{{ page.url | relative_url }}" aria-label="Applaud essay" hidden>
+            <span aria-hidden="true">&#9733;</span>
+            <span data-clap-count>0</span>
+          </button>
+          {% if page.social-share %}
+            <button class="jelly-btn jelly-btn-icon copy-link" type="button" aria-label="Copy article link" title="Copy article link" data-copy-link hidden>
+              {% include site-icon.html name="link" %}
+            </button>
           {% endif %}
+          <span role="status" class="visually-hidden" data-article-status></span>
         </div>
-      {% endif %}
-
-      {% if page.before-content %}
-        <div class="before-content">
-          {% for file in page.before-content %}
-            {% include {{ file }} %}
-          {% endfor %}
-        </div>
-      {% endif %}
-
-      <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
-      <div class="blog-post">
-        <article>
-          {% assign word_count = content | strip_html | number_of_words %}
-          {% assign read_minutes = word_count | divided_by: 238.0 | ceil %}
-          <div class="metadata-bar">
-          {% if page.series or page.tags contains "sequence" %}<span style="font-family:var(--font-sans);font-size:0.7rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);margin-right:0.5rem;">Part of a series →</span>{% endif %}
-            <div class="metadata-item">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="12" cy="12" r="10"></circle>
-                <polyline points="12 6 12 12 16 14"></polyline>
-              </svg>
-              <span><strong>{{ read_minutes }}</strong> min read</span>
-            </div>
-            <div class="metadata-item">
-              <span><strong>{{ word_count }}</strong> words</span>
-            </div>
-          </div>
-
-          {% include toc.html %}
-          {{ content }}
-        </article>
       </div>
 
-      {% if page.tags.size > 0 %}
-        <div class="blog-tags">
-          <span>Tags:</span>
-          {% for tag in page.tags %}
-            <a href="{{ '/tags' | relative_url }}#{{- tag -}}">{{- tag -}}</a>
-          {% endfor %}
-      {% endif %}
-      {% assign related = '' | split: ',' %}
-      {% for post in site.posts %}
-        {% if post.url != page.url %}
-          {% assign shared = 0 %}
-          {% for tag in page.tags %}
-            {% if post.tags contains tag %}{% assign shared = shared | plus: 1 %}{% endif %}
-          {% endfor %}
-          {% if shared > 0 %}
-            {% assign related = related | push: post %}
-          {% endif %}
+      <div class="article-meta-pills">
+        {% if page.tags.first %}
+          <a class="tag-badge" href="{{ '/tags/' | relative_url }}#{{ page.tags.first | slugify }}">{{ page.tags.first | replace: '-', ' ' | escape }}</a>
         {% endif %}
+        <time datetime="{{ page.date | date: '%Y-%m-%d' }}">{{ page.date | date: '%B %-d, %Y' }}</time>
+        <span>&middot;</span>
+        <span>{% include readtime.html text=content %}</span>
+        {% if page.last-updated %}
+          <span>&middot;</span>
+          <span>Updated <time datetime="{{ page.last-updated | date: '%Y-%m-%d' }}">{{ page.last-updated | date: '%b %-d, %Y' }}</time></span>
+        {% endif %}
+      </div>
+
+      <h1>{{ page.title | strip_html | escape }}</h1>
+      {% if page.subtitle %}<p class="article-subtitle">{{ page.subtitle | strip_html | escape }}</p>{% endif %}
+
+      {% if page.cover-img %}
+        {% assign cover = page.cover-img %}
+        {% if page.cover-img.first %}
+          {% assign cover = page.cover-img.first.first.first %}
+          {% assign cover_description = page.cover-img.first.first.last %}
+        {% endif %}
+        {% if cover %}
+          <figure class="ink-card article-cover">
+            <img src="{{ cover | relative_url }}" alt="">
+            {% if cover_description %}<figcaption>{{ cover_description | escape }}</figcaption>{% endif %}
+          </figure>
+        {% endif %}
+      {% endif %}
+
+      {% if page.gh-repo %}
+        <p style="margin-top: 1rem;">
+          <a class="jelly-btn" href="https://github.com/{{ page.gh-repo }}">GitHub repository &rarr;</a>
+        </p>
+      {% endif %}
+
+      {% for file in page.header-extra %}
+        {% include {{ file }} %}
       {% endfor %}
-      {% if related.size > 0 %}
-        <div class="related-posts" style="margin-top:2rem; padding-top:1rem; border-top:1px solid var(--border-primary);">
-          <h3 style="font-family:var(--font-display);font-size:1rem;font-weight:600;margin-bottom:.75rem;">Related</h3>
-          <ul style="list-style:none;padding-left:0;margin:0;">
-          {% for post in related limit:3 %}
-            <li style="margin:.35rem 0;"><a href="{{ post.url | relative_url }}" style="color:var(--text-secondary);text-decoration:none;border-bottom:0.5px solid var(--border-primary);padding-bottom:.05rem;transition:color .12s ease;">{{ post.title }}</a> <span style="color:var(--text-muted);font-size:.75em;">— {{ post.date | date: '%b %d, %Y' }}</span></li>
-          {% endfor %}
-          </ul>
-        </div>
-      {% endif %}
+    </header>
 
-      {% if page.after-content %}
-        <div class="after-content">
-          {% for file in page.after-content %}
-            {% include {{ file }} %}
-          {% endfor %}
-        </div>
-      {% endif %}
+    {% unless page.toc == false %}
+      <aside class="ink-card article-sidebar" data-article-toc hidden>
+        <details open>
+          <summary>On this page</summary>
+          <nav aria-label="Table of contents"><ul></ul></nav>
+        </details>
+      </aside>
+    {% endunless %}
 
+    <div class="article-body">
+      {% for file in page.before-content %}
+        {% include {{ file }} %}
+      {% endfor %}
+      <div class="prose article-prose" data-article-body>
+        {{ content }}
+      </div>
+      {% for file in page.after-content %}
+        {% include {{ file }} %}
+      {% endfor %}
+    </div>
+
+    <div class="article-end">
+      {% if page.tags.size > 0 %}
+        <nav class="topic-links" aria-label="Article topics">
+          {% for tag in page.tags %}
+            <a href="{{ '/tags/' | relative_url }}#{{ tag | slugify }}">{{ tag | replace: '-', ' ' | escape }}</a>
+          {% endfor %}
+        </nav>
+      {% endif %}
       {% if page.social-share %}
         {% include social-share.html %}
       {% endif %}
 
-      <ul class="pagination blog-pager">
-        <li class="page-item previous{% if page.previous.url == nil %} disabled{% endif %}">
-          {% if page.previous.url %}
-          <a class="page-link" href="{{ page.previous.url | relative_url }}" data-toggle="tooltip" data-placement="top" title="{{page.previous.title | strip_html | xml_escape}}">
-            <i class="fas fa-arrow-left" alt="Previous Post"></i>
-            <span class="d-none d-sm-inline-block">Previous Post</span>
-          </a>
+      {% assign related = '' | split: ',' %}
+      {% for post in site.posts %}
+        {% if post.url != page.url %}
+          {% for tag in page.tags %}
+            {% if post.tags contains tag %}
+              {% assign related = related | push: post %}
+              {% break %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+      {% endfor %}
+      {% if related.size > 0 %}
+        <section class="ink-card related-writing" aria-labelledby="related-title">
+          <h2 id="related-title">Related writing</h2>
+          <ul role="list">
+            {% for post in related limit:3 %}
+              <li><a href="{{ post.url | relative_url }}">{{ post.title | strip_html | escape }} &rarr;</a></li>
+            {% endfor %}
+          </ul>
+        </section>
+      {% endif %}
+
+      {% if page.previous or page.next %}
+        <nav class="article-neighbors" aria-label="Adjacent articles">
+          {% if page.previous %}
+            <a class="ink-card ink-card-interactive" href="{{ page.previous.url | relative_url }}">
+              <small>&larr; Previous</small>
+              <strong>{{ page.previous.title | strip_html | escape }}</strong>
+            </a>
           {% else %}
-          <span class="page-link" style="cursor:default;opacity:.5;"><i class="fas fa-arrow-left" alt="Previous Post"></i> <span class="d-none d-sm-inline-block">Previous Post</span></span>
+            <span></span>
           {% endif %}
-        </li>
-        <li class="page-item next{% if page.next.url == nil %} disabled{% endif %}">
-          {% if page.next.url %}
-          <a class="page-link" href="{{ page.next.url | relative_url }}" data-toggle="tooltip" data-placement="top" title="{{page.next.title | strip_html | xml_escape}}">
-            <span class="d-none d-sm-inline-block">Next Post</span>
-            <i class="fas fa-arrow-right" alt="Next Post"></i>
-          </a>
-          {% else %}
-          <span class="page-link" style="cursor:default;opacity:.5;"><span class="d-none d-sm-inline-block">Next Post</span> <i class="fas fa-arrow-right" alt="Next Post"></i></span>
+          {% if page.next %}
+            <a class="ink-card ink-card-interactive neighbor-next" href="{{ page.next.url | relative_url }}">
+              <small>Next &rarr;</small>
+              <strong>{{ page.next.title | strip_html | escape }}</strong>
+            </a>
           {% endif %}
-        </li>
-      </ul>
-      {% include comments.html %}
+        </nav>
+      {% endif %}
     </div>
-  </div>
-<button type="button" class="scroll-top-btn" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Scroll to top" title="Back to top">↑</button>
-</main>
+  </article>
+</div>

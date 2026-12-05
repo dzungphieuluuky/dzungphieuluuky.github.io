@@ -1,0 +1,225 @@
+{% assign art_type = include.type %}
+{% if art_type == nil or art_type == '' %}
+  {% if include.post and include.post.art %}
+    {% assign art_type = include.post.art %}
+  {% else %}
+    {% if include.post %}
+      {% assign doy = include.post.date | date: '%j' | plus: 0 %}
+      {% assign words = include.post.content | number_of_words %}
+      {% assign tlen = include.post.title.size | default: 0 %}
+      {% assign ulen = include.post.url.size | default: 0 %}
+      {% assign h1 = doy | times: 53 %}
+      {% assign h2 = words | times: 11 %}
+      {% assign h3 = tlen | times: 29 %}
+      {% assign h4 = ulen | times: 17 %}
+      {% assign idx = h1 | plus: h2 | plus: h3 | plus: h4 | modulo: 16 %}
+    {% else %}
+      {% assign idx = include.index | default: 0 | modulo: 16 %}
+    {% endif %}
+    {% case idx %}
+      {% when 0 %}{% assign art_type = 'blobs' %}
+      {% when 1 %}{% assign art_type = 'rings' %}
+      {% when 2 %}{% assign art_type = 'editorial' %}
+      {% when 3 %}{% assign art_type = 'grid' %}
+      {% when 4 %}{% assign art_type = 'halftone' %}
+      {% when 5 %}{% assign art_type = 'waves' %}
+      {% when 6 %}{% assign art_type = 'manifold' %}
+      {% when 7 %}{% assign art_type = 'neural' %}
+      {% when 8 %}{% assign art_type = 'spiral' %}
+      {% when 9 %}{% assign art_type = 'compass' %}
+      {% when 10 %}{% assign art_type = 'stacks' %}
+      {% when 11 %}{% assign art_type = 'constellation' %}
+      {% when 12 %}{% assign art_type = 'pendulum' %}
+      {% when 13 %}{% assign art_type = 'checker' %}
+      {% when 14 %}{% assign art_type = 'radar' %}
+      {% else %}{% assign art_type = 'arch' %}
+    {% endcase %}
+  {% endif %}
+{% endif %}
+{% case art_type %}
+{% when 'blobs' %}
+<svg viewBox="0 0 400 220" class="mono-art-svg" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <rect width="400" height="220" fill="var(--surface-alt)"/>
+  <path d="M90 110C90 66 135 40 185 52C235 64 252 104 232 146C212 188 148 194 114 166C80 138 90 154 90 110Z" fill="var(--surface)" stroke="var(--ink)" stroke-width="2.2"/>
+  <path d="M196 98C196 64 234 46 274 60C314 74 328 118 302 152C276 186 220 182 204 148C188 114 196 132 196 98Z" stroke="var(--ink)" stroke-width="2" stroke-dasharray="5 5"/>
+  <circle cx="164" cy="112" r="24" fill="var(--ink)"/>
+  <circle cx="164" cy="112" r="9" fill="var(--bg)"/>
+  <circle cx="272" cy="112" r="10" stroke="var(--ink)" stroke-width="2" fill="var(--surface)"/>
+</svg>
+{% when 'halftone' %}
+<svg viewBox="0 0 400 220" class="mono-art-svg" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <rect width="400" height="220" fill="var(--surface-alt)"/>
+  <circle cx="200" cy="110" r="68" fill="var(--surface)" stroke="var(--ink)" stroke-width="2.2"/>
+  <g fill="var(--ink)">
+    <circle cx="170" cy="80" r="3"/><circle cx="190" cy="80" r="4.5"/><circle cx="210" cy="80" r="5.5"/><circle cx="230" cy="80" r="4"/>
+    <circle cx="160" cy="100" r="4"/><circle cx="180" cy="100" r="6"/><circle cx="200" cy="100" r="7.5"/><circle cx="220" cy="100" r="6"/><circle cx="240" cy="100" r="3.5"/>
+    <circle cx="160" cy="120" r="3.5"/><circle cx="180" cy="120" r="5.5"/><circle cx="200" cy="120" r="7"/><circle cx="220" cy="120" r="5"/><circle cx="240" cy="120" r="3"/>
+    <circle cx="175" cy="140" r="3"/><circle cx="195" cy="140" r="4.5"/><circle cx="215" cy="140" r="4"/><circle cx="232" cy="140" r="2.2"/>
+  </g>
+  <ellipse cx="200" cy="110" rx="112" ry="32" transform="rotate(-14 200 110)" stroke="var(--ink)" stroke-width="1.8"/>
+</svg>
+{% when 'waves' %}
+<svg viewBox="0 0 400 220" class="mono-art-svg" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <rect width="400" height="220" fill="var(--surface-alt)"/>
+  <path d="M20 75 Q 70 35, 120 75 T 220 75 T 320 75 T 380 75" stroke="var(--ink)" stroke-width="2.2"/>
+  <path d="M20 105 Q 70 65, 120 105 T 220 105 T 320 105 T 380 105" stroke="var(--ink)" stroke-width="2.2"/>
+  <path d="M20 135 Q 70 95, 120 135 T 220 135 T 320 135 T 380 135" stroke="var(--ink)" stroke-width="2.2"/>
+  <path d="M20 165 Q 70 125, 120 165 T 220 165 T 320 165 T 380 165" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <circle cx="120" cy="105" r="11" fill="var(--ink)"/>
+  <circle cx="270" cy="105" r="11" fill="var(--surface)" stroke="var(--ink)" stroke-width="2.2"/>
+</svg>
+{% when 'rings' %}
+<svg viewBox="0 0 400 220" class="mono-art-svg" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <rect width="400" height="220" fill="var(--surface-alt)"/>
+  <circle cx="200" cy="110" r="82" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="6 6"/>
+  <circle cx="200" cy="110" r="62" stroke="var(--ink)" stroke-width="2"/>
+  <circle cx="200" cy="110" r="42" fill="var(--surface)" stroke="var(--ink)" stroke-width="2.2"/>
+  <circle cx="200" cy="110" r="18" fill="var(--ink)"/>
+  <circle cx="262" cy="110" r="7" fill="var(--ink)"/>
+  <circle cx="138" cy="110" r="7" fill="var(--surface)" stroke="var(--ink)" stroke-width="2"/>
+</svg>
+{% when 'grid' %}
+<svg viewBox="0 0 400 220" class="mono-art-svg" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <rect width="400" height="220" fill="var(--surface-alt)"/>
+  <rect x="85" y="45" width="70" height="70" rx="16" fill="var(--surface)" stroke="var(--ink)" stroke-width="2.2"/>
+  <rect x="165" y="45" width="70" height="70" rx="35" fill="var(--ink)"/>
+  <rect x="245" y="45" width="70" height="70" rx="16" stroke="var(--ink)" stroke-width="2" stroke-dasharray="4 4"/>
+  <rect x="85" y="125" width="150" height="50" rx="25" fill="var(--surface)" stroke="var(--ink)" stroke-width="2.2"/>
+  <circle cx="280" cy="150" r="24" fill="var(--surface)" stroke="var(--ink)" stroke-width="2.2"/>
+  <circle cx="280" cy="150" r="8" fill="var(--ink)"/>
+</svg>
+{% when 'editorial' %}
+<svg viewBox="0 0 400 220" class="mono-art-svg" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <rect width="400" height="220" fill="var(--surface-alt)"/>
+  <rect x="70" y="34" width="260" height="152" rx="18" fill="var(--surface)" stroke="var(--ink)" stroke-width="2.2"/>
+  <line x1="98" y1="68" x2="210" y2="68" stroke="var(--ink)" stroke-width="6" stroke-linecap="round"/>
+  <line x1="98" y1="96" x2="300" y2="96" stroke="var(--ink)" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
+  <line x1="98" y1="116" x2="282" y2="116" stroke="var(--ink)" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
+  <line x1="98" y1="136" x2="245" y2="136" stroke="var(--ink)" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
+  <circle cx="288" cy="68" r="14" fill="var(--ink)"/>
+  <path d="M283 68 L287 72 L294 64" stroke="var(--bg)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+{% when 'manifold' %}
+<svg viewBox="0 0 400 220" class="mono-art-svg" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <rect width="400" height="220" fill="var(--surface-alt)"/>
+  <path d="M60 148 Q 140 50, 200 112 T 340 76" stroke="var(--ink)" stroke-width="2.2"/>
+  <path d="M60 166 Q 140 72, 200 132 T 340 98" stroke="var(--ink)" stroke-width="2"/>
+  <path d="M60 184 Q 140 94, 200 152 T 340 120" stroke="var(--ink)" stroke-width="1.6" stroke-dasharray="4 4"/>
+  <path d="M105 64 Q 150 116, 115 178" stroke="var(--ink)" stroke-width="1.6" opacity="0.6"/>
+  <path d="M185 48 Q 225 110, 195 178" stroke="var(--ink)" stroke-width="1.6" opacity="0.6"/>
+  <path d="M265 44 Q 300 104, 275 168" stroke="var(--ink)" stroke-width="1.6" opacity="0.6"/>
+  <circle cx="145" cy="96" r="9" fill="var(--surface)" stroke="var(--ink)" stroke-width="2.2"/>
+  <circle cx="268" cy="112" r="9" fill="var(--ink)"/>
+</svg>
+{% when 'neural' %}
+<svg viewBox="0 0 400 220" class="mono-art-svg" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <rect width="400" height="220" fill="var(--surface-alt)"/>
+  <g stroke="var(--ink)" stroke-width="1.5" opacity="0.45">
+    <line x1="95" y1="68" x2="200" y2="52"/><line x1="95" y1="68" x2="200" y2="110"/><line x1="95" y1="68" x2="200" y2="168"/>
+    <line x1="95" y1="152" x2="200" y2="52"/><line x1="95" y1="152" x2="200" y2="110"/><line x1="95" y1="152" x2="200" y2="168"/>
+    <line x1="200" y1="52" x2="305" y2="85"/><line x1="200" y1="110" x2="305" y2="85"/><line x1="200" y1="168" x2="305" y2="135"/>
+    <line x1="200" y1="110" x2="305" y2="135"/>
+  </g>
+  <line x1="95" y1="68" x2="200" y2="110" stroke="var(--ink)" stroke-width="2.4"/>
+  <line x1="200" y1="110" x2="305" y2="85" stroke="var(--ink)" stroke-width="2.4"/>
+  <circle cx="95" cy="68" r="13" fill="var(--ink)"/>
+  <circle cx="95" cy="152" r="13" fill="var(--surface)" stroke="var(--ink)" stroke-width="2.2"/>
+  <circle cx="200" cy="52" r="11" fill="var(--surface)" stroke="var(--ink)" stroke-width="2"/>
+  <circle cx="200" cy="110" r="16" fill="var(--surface)" stroke="var(--ink)" stroke-width="2.4"/>
+  <circle cx="200" cy="110" r="6" fill="var(--ink)"/>
+  <circle cx="200" cy="168" r="11" fill="var(--surface)" stroke="var(--ink)" stroke-width="2"/>
+  <circle cx="305" cy="85" r="14" fill="var(--ink)"/>
+  <circle cx="305" cy="135" r="12" fill="var(--surface)" stroke="var(--ink)" stroke-width="2.2"/>
+</svg>
+{% when 'spiral' %}
+<svg viewBox="0 0 400 220" class="mono-art-svg" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <rect width="400" height="220" fill="var(--surface-alt)"/>
+  <path d="M200 110 C 200 94, 220 94, 220 110 C 220 134, 180 138, 176 110 C 172 74, 232 66, 242 110 C 254 160, 158 172, 146 110 C 132 42, 260 28, 276 110" stroke="var(--ink)" stroke-width="2.2" stroke-linecap="round"/>
+  <circle cx="200" cy="110" r="8" fill="var(--ink)"/>
+  <circle cx="276" cy="110" r="10" fill="var(--surface)" stroke="var(--ink)" stroke-width="2.2"/>
+  <circle cx="146" cy="110" r="5" fill="var(--ink)"/>
+  <circle cx="242" cy="110" r="4" fill="var(--ink)"/>
+</svg>
+{% when 'compass' %}
+<svg viewBox="0 0 400 220" class="mono-art-svg" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <rect width="400" height="220" fill="var(--surface-alt)"/>
+  <circle cx="200" cy="110" r="76" fill="var(--surface)" stroke="var(--ink)" stroke-width="2.2"/>
+  <circle cx="200" cy="110" r="58" stroke="var(--ink)" stroke-width="1.4" stroke-dasharray="3 5"/>
+  <line x1="200" y1="24" x2="200" y2="46" stroke="var(--ink)" stroke-width="2.2"/>
+  <line x1="200" y1="174" x2="200" y2="196" stroke="var(--ink)" stroke-width="2.2"/>
+  <line x1="114" y1="110" x2="136" y2="110" stroke="var(--ink)" stroke-width="2.2"/>
+  <line x1="264" y1="110" x2="286" y2="110" stroke="var(--ink)" stroke-width="2.2"/>
+  <polygon points="200,56 212,110 200,124 188,110" fill="var(--ink)"/>
+  <polygon points="200,164 212,110 200,96 188,110" fill="var(--surface)" stroke="var(--ink)" stroke-width="2"/>
+  <circle cx="200" cy="110" r="6" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/>
+</svg>
+{% when 'stacks' %}
+<svg viewBox="0 0 400 220" class="mono-art-svg" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <rect width="400" height="220" fill="var(--surface-alt)"/>
+  <polygon points="200,130 295,160 200,190 105,160" fill="var(--surface)" stroke="var(--ink)" stroke-width="2" stroke-dasharray="4 4"/>
+  <polygon points="200,94 295,124 200,154 105,124" fill="var(--surface)" stroke="var(--ink)" stroke-width="2.2"/>
+  <polygon points="200,56 295,86 200,116 105,86" fill="var(--ink)" stroke="var(--ink)" stroke-width="2"/>
+  <circle cx="200" cy="86" r="10" fill="var(--bg)"/>
+  <circle cx="318" cy="70" r="6" stroke="var(--ink)" stroke-width="1.8" fill="var(--surface)"/>
+  <circle cx="86" cy="144" r="5" fill="var(--ink)"/>
+</svg>
+{% when 'constellation' %}
+<svg viewBox="0 0 400 220" class="mono-art-svg" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <rect width="400" height="220" fill="var(--surface-alt)"/>
+  <polyline points="72,152 138,76 216,126 286,58 334,140 216,126" stroke="var(--ink)" stroke-width="1.8" stroke-dasharray="5 5"/>
+  <line x1="138" y1="76" x2="286" y2="58" stroke="var(--ink)" stroke-width="2"/>
+  <circle cx="72" cy="152" r="9" fill="var(--surface)" stroke="var(--ink)" stroke-width="2.2"/>
+  <circle cx="138" cy="76" r="13" fill="var(--ink)"/>
+  <circle cx="216" cy="126" r="15" fill="var(--surface)" stroke="var(--ink)" stroke-width="2.2"/>
+  <circle cx="216" cy="126" r="5" fill="var(--ink)"/>
+  <circle cx="286" cy="58" r="11" fill="var(--surface)" stroke="var(--ink)" stroke-width="2.2"/>
+  <circle cx="334" cy="140" r="9" fill="var(--ink)"/>
+</svg>
+{% when 'pendulum' %}
+<svg viewBox="0 0 400 220" class="mono-art-svg" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <rect width="400" height="220" fill="var(--surface-alt)"/>
+  <path d="M92 146 A 126 126 0 0 0 308 146" stroke="var(--ink)" stroke-width="1.8" stroke-dasharray="5 5"/>
+  <line x1="200" y1="36" x2="278" y2="144" stroke="var(--ink)" stroke-width="2.2"/>
+  <line x1="200" y1="36" x2="122" y2="144" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.5"/>
+  <circle cx="200" cy="36" r="7" fill="var(--ink)"/>
+  <circle cx="122" cy="144" r="15" fill="var(--surface)" stroke="var(--ink)" stroke-width="2" stroke-dasharray="4 3"/>
+  <circle cx="200" cy="164" r="11" fill="var(--surface)" stroke="var(--ink)" stroke-width="2"/>
+  <circle cx="278" cy="144" r="20" fill="var(--ink)"/>
+  <circle cx="278" cy="144" r="6" fill="var(--bg)"/>
+</svg>
+{% when 'checker' %}
+<svg viewBox="0 0 400 220" class="mono-art-svg" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <rect width="400" height="220" fill="var(--surface-alt)"/>
+  <rect x="84" y="42" width="54" height="54" rx="12" fill="var(--ink)"/>
+  <rect x="148" y="42" width="54" height="54" rx="12" fill="var(--surface)" stroke="var(--ink)" stroke-width="2.2"/>
+  <rect x="212" y="42" width="54" height="54" rx="12" fill="var(--ink)"/>
+  <rect x="276" y="42" width="42" height="54" rx="12" fill="var(--surface)" stroke="var(--ink)" stroke-width="2" stroke-dasharray="4 4"/>
+  <rect x="84" y="108" width="42" height="68" rx="12" fill="var(--surface)" stroke="var(--ink)" stroke-width="2" stroke-dasharray="4 4"/>
+  <rect x="136" y="108" width="54" height="68" rx="12" fill="var(--ink)"/>
+  <rect x="200" y="108" width="118" height="68" rx="34" fill="var(--surface)" stroke="var(--ink)" stroke-width="2.2"/>
+  <circle cx="284" cy="142" r="14" fill="var(--ink)"/>
+</svg>
+{% when 'radar' %}
+<svg viewBox="0 0 400 220" class="mono-art-svg" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <rect width="400" height="220" fill="var(--surface-alt)"/>
+  <circle cx="200" cy="110" r="82" fill="var(--surface)" stroke="var(--ink)" stroke-width="2.2"/>
+  <circle cx="200" cy="110" r="54" stroke="var(--ink)" stroke-width="1.4" opacity="0.5"/>
+  <circle cx="200" cy="110" r="27" stroke="var(--ink)" stroke-width="1.4" opacity="0.5"/>
+  <line x1="118" y1="110" x2="282" y2="110" stroke="var(--ink)" stroke-width="1.2" opacity="0.35"/>
+  <line x1="200" y1="28" x2="200" y2="192" stroke="var(--ink)" stroke-width="1.2" opacity="0.35"/>
+  <path d="M200 110 L258 52 A 82 82 0 0 1 282 110 Z" fill="var(--ink)" opacity="0.16"/>
+  <line x1="200" y1="110" x2="258" y2="52" stroke="var(--ink)" stroke-width="2.2"/>
+  <circle cx="242" cy="86" r="6" fill="var(--ink)"/>
+  <circle cx="164" cy="138" r="5" fill="var(--ink)"/>
+  <circle cx="200" cy="110" r="5" fill="var(--ink)"/>
+</svg>
+{% else %}
+<svg viewBox="0 0 400 220" class="mono-art-svg" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <rect width="400" height="220" fill="var(--surface-alt)"/>
+  <path d="M96 184 V104 A 104 104 0 0 1 304 104 V184 Z" fill="var(--surface)" stroke="var(--ink)" stroke-width="2.2"/>
+  <path d="M138 184 V114 A 62 62 0 0 1 262 114 V184" stroke="var(--ink)" stroke-width="2" stroke-dasharray="5 5"/>
+  <path d="M170 184 V128 A 30 30 0 0 1 230 128 V184 Z" fill="var(--ink)"/>
+  <circle cx="200" cy="72" r="14" fill="var(--ink)"/>
+  <circle cx="200" cy="72" r="5" fill="var(--bg)"/>
+</svg>
+{% endcase %}

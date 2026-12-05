@@ -1,6 +1,17 @@
-{% if page.use-math or site.use-math %}
+{%- assign render_math = page.use-math -%}
+{%- if render_math == nil and site.use-math -%}
+  {%- assign dollar_parts = content | split: '$' -%}
+  {%- if dollar_parts.size > 2 or content contains '\(' or content contains '\[' or content contains '<math' or content contains 'type="math/tex' -%}
+    {%- assign render_math = true -%}
+  {%- endif -%}
+{%- endif -%}
+{%- if render_math -%}
+{%- assign mathjax_bundle = 'tex-chtml' -%}
+{%- if content contains '<math' -%}
+  {%- assign mathjax_bundle = 'tex-mml-chtml' -%}
+{%- endif %}
 <script>
-MathJax = {
+window.MathJax = {
   tex: {
     inlineMath: [['$', '$'], ['\\(', '\\)']],
     displayMath: [['$$', '$$'], ['\\[', '\\]']],
@@ -12,5 +23,5 @@ MathJax = {
   }
 };
 </script>
-<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
-{% endif %}
+<script id="MathJax-script" async fetchpriority="low" src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/{{ mathjax_bundle }}.js"></script>
+{%- endif %}

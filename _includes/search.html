@@ -1,38 +1,22 @@
 {% if site.post_search %}
-
-<meta name="baseurl" content="{{ site.baseurl }}">
-
-<!-- Enhanced Search Modal with Faceted Filtering -->
-<div class="search-modal" id="search-modal" role="dialog" aria-label="Search modal">
-  <div class="search-modal-content search-box">
-    <button class="search-modal-close" aria-label="Close search">&times;</button>
-    
-    <div class="search-container">
-      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18" aria-hidden="true">
-        <circle cx="11" cy="11" r="8"></circle>
-        <path d="m21 21-4.35-4.35"></path>
-      </svg>
-      <input 
-        type="text" 
-        class="search-input" 
-        placeholder="Search articles and posts... (Cmd+K)"
-        aria-label="Search posts and articles"
-        autocomplete="off"
-        autofocus
-        spellcheck="false"
-      >
-      
-      <!-- Search Results Container -->
-      <div class="search-results" id="search-results"></div>
-      
-      <!-- Keyboard Hints -->
-      <div class="search-hint">
-        <span>↑↓ to navigate</span>
-        <span>⏎ to select</span>
-        <span>Esc to close</span>
-      </div>
-    </div>
+<dialog class="site-dialog search-dialog" id="search-modal"
+        aria-labelledby="search-dialog-title"
+        data-index-url="{{ '/assets/data/searchcorpus.json' | relative_url }}">
+  <div class="dialog-inner">
+    <header class="dialog-header">
+      <h2 id="search-dialog-title">Search writing</h2>
+      <form method="dialog">
+        <button class="icon-button" aria-label="Close search">{% include site-icon.html name="close" %}</button>
+      </form>
+    </header>
+    <form id="search-form" class="search-field" action="{{ '/search/' | relative_url }}">
+      {% include site-icon.html name="search" %}
+      <label class="visually-hidden" for="search-query">Search posts</label>
+      <input id="search-query" name="q" type="search" placeholder="Search titles, topics, or text" autocomplete="off" autofocus>
+    </form>
+    <p class="search-status" id="search-status" role="status"></p>
+    <div class="search-results" id="search-results"></div>
+    <a class="search-page-link" href="{{ '/search/' | relative_url }}">Open full search</a>
   </div>
-</div>
-
+</dialog>
 {% endif %}

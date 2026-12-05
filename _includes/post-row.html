@@ -1,0 +1,32 @@
+{% assign summary = include.post.subtitle | default: include.post.excerpt | markdownify | strip_html | strip_newlines | normalize_whitespace | truncatewords: 22 %}
+<li class="ink-card ink-card-interactive essay-card"{% if include.filterable %} data-post-url="{{ include.post.url | relative_url }}" data-post-title="{{ include.post.title | strip_html | escape }}" data-post-summary="{{ summary | escape_once }}" data-topics="{{ include.post.tags | jsonify | escape }}"{% endif %}>
+  <a class="essay-card-link" href="{{ include.post.url | relative_url }}">
+    <div class="essay-card-art">
+      {% include mono-art.html post=include.post index=include.art_index %}
+    </div>
+    <div class="essay-card-body">
+      <div>
+        <div class="card-meta-row">
+          {% if include.post.tags.first and include.show_topic %}
+            <span class="tag-badge">{{ include.post.tags.first | replace: '-', ' ' }}</span>
+          {% else %}
+            <span class="tag-badge">Note</span>
+          {% endif %}
+          <span>
+            {% unless include.hide_date %}
+              <time datetime="{{ include.post.date | date: '%Y-%m-%d' }}">{{ include.post.date | date: '%b %-d, %Y' }}</time> &middot;
+            {% endunless %}
+            {% include readtime.html text=include.post.content %}
+          </span>
+        </div>
+        <h3 class="essay-card-title">{{ include.post.title | strip_html | escape }}</h3>
+        {% if summary != '' %}
+          <p class="essay-card-excerpt">{{ summary | escape_once }}</p>
+        {% endif %}
+      </div>
+      <div class="essay-card-footer">
+        <span class="read-more-label">Read essay &rarr;</span>
+      </div>
+    </div>
+  </a>
+</li>
